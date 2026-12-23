@@ -2,7 +2,7 @@
 
 **原文与译文，逐行相伴。** &nbsp; Two languages, line by line.
 
-[下载 v1.0.0](https://github.com/princefrogdida-ux/LineGloss/releases/tag/v1.0.0) · [简体中文使用指南](./misc/README_ZH.md) · [English](#english) · [反馈问题](https://github.com/princefrogdida-ux/LineGloss/issues)
+[下载 v1.0.0](https://github.com/princefrogdida-ux/LineGloss/releases/tag/v1.0.0) · [简体中文使用指南](./misc/README_ZH.md) · [版本记录](./CHANGELOG.md) · [English](#english) · [反馈问题](https://github.com/princefrogdida-ux/LineGloss/issues)
 
 行间译是一款开源浏览器翻译扩展。浏览 GitHub 热榜时，直接用中文扫读项目简介。打开仓库后，逐段对照 README 的原文和译文。两种场景用同一个快捷键 `Alt+T`，无需来回切换显示模式。
 

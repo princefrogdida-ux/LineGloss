@@ -1,0 +1,32 @@
+import {describe, expect, it} from 'vitest';
+import {createUserscriptMetadata} from '@/userscript/metadata';
+
+describe('userscript metadata', () => {
+    it('keeps the content-world GM contract required by Safari and classic managers', () => {
+        const metadata = createUserscriptMetadata({version: '1.2.3'});
+
+        expect(metadata.startsWith('// ==UserScript==\n')).toBe(true);
+        expect(metadata).toContain('// @name         FluentRead-流畅阅读\n');
+        expect(metadata).toContain('// @name:zh-CN   行间译\n');
+        expect(metadata).toContain('// @name:zh      行间译\n');
+        expect(metadata).toContain('// @name:en      LineGloss\n');
+        for (const language of ['ja', 'ko', 'fr', 'ru', 'es']) {
+            expect(metadata).toContain(`// @name:${language}      LineGloss\n`);
+        }
+        expect(metadata).toContain('// @namespace    https://fr.unmeta.cn/');
+        expect(metadata).not.toMatch(/@(?:author|supportURL|homepageURL)|ko-fi|thinkstu/i);
+        expect(metadata).toContain('// @version      1.2.3');
+        expect(metadata).toContain('// @grant        GM_xmlhttpRequest');
+        expect(metadata).toContain('// @grant        GM_registerMenuCommand');
+        expect(metadata).toContain('// @grant        GM.getValue');
+        expect(metadata).toContain('// @grant        GM.setValue');
+        expect(metadata).toContain('// @grant        GM.xmlHttpRequest');
+        expect(metadata).toContain('// @connect      *');
+        expect(metadata).toContain('// @match        http://*/*');
+        expect(metadata).toContain('// @match        https://*/*');
+        expect(metadata).toContain('// @run-at       document-start');
+        expect(metadata).toContain('// @inject-into  content');
+        expect(metadata).toContain('// @noframes');
+        expect(metadata).not.toContain('@require');
+    });
+});

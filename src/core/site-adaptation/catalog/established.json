@@ -1,0 +1,1119 @@
+[
+  {
+    "id": "openai-community",
+    "name": "OpenAI 社区阅读区",
+    "match": {"hosts": ["community.openai.com"]},
+    "allScopes": true,
+    "mode": "augment",
+    "exclude": [
+      ".d-header",
+      ".sidebar-container",
+      ".list-controls",
+      ".topic-list > thead",
+      ".badge-category__wrapper",
+      ".badge-wrapper",
+      ".topic-list-item :is(.link-bottom-line, .topic-item-stats)",
+      ".topic-list-item > :is(td.posters, td.posts, td.replies, td.views, td.activity)",
+      "body.crawler .topic-list-item > td:last-child:not(.main-link)"
+    ],
+    "content": [
+      {
+        "css": [".topic-list-item .link-top-line", ".topic-list-item .main-link > a.raw-topic-link"],
+        "resolve": "closest",
+        "key": "openai-community:topic-title"
+      },
+      {
+        "css": [".topic-list-item .topic-excerpt", ".topic-list-item p.excerpt"],
+        "resolve": "closest",
+        "key": "openai-community:topic-excerpt"
+      }
+    ]
+  },
+  {
+    "id": "kagi-news",
+    "name": "Kagi News 新闻标题",
+    "match": {
+      "hosts": ["news.kagi.com"]
+    },
+    "allScopes": true,
+    "mode": "augment",
+    "content": [
+      {
+        "css": [
+          "button[aria-label=\"Expand story\"] > span[dir]",
+          "button[aria-label=\"Collapse story\"] > span[dir]"
+        ],
+        "resolve": "closest",
+        "key": "kagi-news:headline"
+      },
+      {
+        "css": [
+          "button[aria-label=\"Expand story\"]",
+          "button[aria-label=\"Collapse story\"]"
+        ],
+        "atomic": false,
+        "key": "kagi-news:headline-button"
+      }
+    ]
+  },
+  {
+    "id": "openrouter",
+    "name": "OpenRouter",
+    "allScopes": true,
+    "match": {
+      "hosts": [
+        "openrouter.ai"
+      ]
+    },
+    "priority": 380,
+    "mode": "augment",
+    "omit": [
+      "li a[href^=\"/\"][href*=\"/\"] > span.font-semibold",
+      "#model-title-row h1",
+      "#model-title-row h3[title=\"Model identifier for use in the API\"]"
+    ]
+  },
+  {
+    "id": "discord-server-rail",
+    "name": "Discord 服务器图标栏",
+    "allScopes": true,
+    "match": {
+      "hosts": [
+        "discord.com",
+        "canary.discord.com",
+        "ptb.discord.com"
+      ],
+      "paths": [
+        "/channels/*"
+      ]
+    },
+    "mode": "augment",
+    "exclude": [
+      "[data-list-id=\"guildsnav\"]",
+      "nav[aria-label=\"Servers sidebar\"]"
+    ]
+  },
+  {
+    "id": "twitch-live-chat",
+    "name": "Twitch 直播聊天与侧边栏",
+    "match": {"hosts": ["twitch.tv", "www.twitch.tv"]},
+    "mode": "augment",
+    "content": [
+      {
+        "css": [
+          ".chat-scrollable-area__message-container [data-a-target=\"chat-line-message-body\"]",
+          ".chat-scrollable-area__message-container .chat-line__message span[data-a-target=\"chat-message-text\"]:not([data-a-target=\"chat-line-message-body\"] *)",
+          "[data-test-selector=\"chat-room-component-layout\"] [data-a-target=\"chat-line-message-body\"]",
+          "[data-test-selector=\"chat-room-component-layout\"] span[data-a-target=\"chat-message-text\"]:not([data-a-target=\"chat-line-message-body\"] *)",
+          ".stream-chat [data-a-target=\"chat-line-message-body\"]",
+          ".stream-chat span[data-a-target=\"chat-message-text\"]:not([data-a-target=\"chat-line-message-body\"] *)",
+          ".video-chat__message-list-wrapper [data-a-target=\"chat-line-message-body\"]",
+          ".video-chat__message-list-wrapper [data-a-target=\"chat-message-text\"]:not([data-a-target=\"chat-line-message-body\"] *)"
+        ],
+        "resolve": "closest",
+        "key": "twitch-live-chat:message"
+      },
+      {
+        "css": [
+          ".chat-line__message-container p[title] > span[dir=\"auto\"]:not(:first-of-type)"
+        ],
+        "resolve": "closest",
+        "key": "twitch-live-chat:reply-preview"
+      },
+      {
+        "css": [
+          ".side-nav-card__title [data-a-target=\"side-nav-title\"]",
+          "[data-a-target=\"side-nav-bar\"] [data-a-target=\"side-nav-title\"]"
+        ],
+        "resolve": "closest",
+        "key": "twitch-live-chat:sidebar-channel-name"
+      }
+    ],
+    "protect": [
+      ".chat-line__message .mention-fragment",
+      ".chat-line__message [data-a-target=\"chat-message-mention\"]"
+    ],
+    "omit": [
+      "[data-a-target=\"side-nav-title\"] .intl-login",
+      ".side-nav-card__title .intl-login",
+      ".chat-line__message--emote-button",
+      "[data-a-target=\"emote-name\"]"
+    ]
+  },
+  {
+    "id": "bilibili",
+    "name": "哔哩哔哩",
+    "match": {
+      "hosts": [
+        "*.bilibili.com"
+      ]
+    },
+    "priority": 380,
+    "mode": "augment",
+    "exclude": [
+      "#commentapp",
+      "bili-comments",
+      "bili-comment-thread-renderer",
+      "bili-comment-renderer",
+      "bili-rich-text"
+    ]
+  },
+  {
+    "id": "github-repository-identity",
+    "name": "GitHub 用户名与仓库名",
+    "allScopes": true,
+    "match": {"hosts": ["github.com"]},
+    "priority": 600,
+    "mode": "augment",
+    "watchIgnore": [
+      "a[href]:is(header nav[data-component=Breadcrumbs] [data-component=\"Breadcrumbs.Item\"],main [data-listview-component=items-list] [data-testid=author-filter-link]):not(.markdown-body,.markdown-body *)"
+    ],
+    "omit": [
+      "a[href]:is(header nav[data-component=Breadcrumbs] [data-component=\"Breadcrumbs.Item\"],main [data-listview-component=items-list] [data-testid=author-filter-link]):not(.markdown-body,.markdown-body *)"
+    ]
+  },
+  {
+    "id": "github-code-lines",
+    "name": "GitHub 代码行",
+    "allScopes": true,
+    "match": {"hosts": ["github.com"]},
+    "priority": 600,
+    "mode": "augment",
+    "exclude": [".blob-code", ".js-file-line-container"],
+    "protect": [".blob-code", ".js-file-line-container"],
+    "watchIgnore": [".blob-code", ".js-file-line-container"]
+  },
+  {
+    "id": "github",
+    "name": "GitHub",
+    "match": {
+      "hosts": [
+        "github.com"
+      ]
+    },
+    "priority": 500,
+    "mode": "augment",
+    "content": [
+      {
+        "css": [
+          "[data-listview-item-title-container] h4 > span:has(> a[href*=\"/commit/\"])",
+          ".react-directory-commit-message",
+          "[data-testid=\"latest-commit-html\"]",
+          "[data-testid=\"commit-row-message\"]",
+          "[data-testid=\"commit-title\"]",
+          ".commit-title",
+          ".commit-message",
+          ".js-navigation-item .message",
+          ".js-commits-list .message"
+        ],
+        "key": "github-commit",
+        "resolve": "closest",
+        "atomic": true
+      },
+      {
+        "css": [
+          "[data-component=\"PageHeader.Description\"] .ws-pre-wrap:not(.extended-commit-description-container) > div:has(a[href*=\"/pull/\"], a[href*=\"/issues/\"]), [data-component=\"PageHeader.Description\"] [class*=\"commitMessageContainer\"] > .ws-pre-wrap:not(.extended-commit-description-container) > div",
+          "section[aria-labelledby] .f1 a[href*=\"/releases/tag/\"], section[aria-labelledby] a.Link--primary[href*=\"/releases/tag/\"]",
+          ".discussion-title",
+          ".discussion-list-item a[href*=\"/discussions/\"]",
+          ".Box-row a[href*=\"/discussions/\"]",
+          ".search-title a",
+          ".search-match",
+          "[data-testid=\"results-list\"] li p",
+          "[data-testid=\"issue-header\"] .markdown-title",
+          "#wiki-wrapper .gh-header-title",
+          ".release-title a",
+          "[data-testid=\"project-description\"]",
+          "[data-testid=\"workflow-description\"]",
+          "[data-testid=\"settings-description\"]",
+          "[data-testid=\"package-description\"]"
+        ],
+        "key": "github-summary",
+        "resolve": "closest",
+        "atomic": true
+      },
+      {
+        "css": [
+          ".extended-commit-description-container",
+          ".commit-desc",
+          "[data-testid=\"commit-description\"]",
+          ".comment-body p",
+          ".js-comment-body p",
+          ".discussion-comment-body p",
+          ".wiki-body p",
+          ".release-body p",
+          "[data-testid=\"review-body\"] p"
+        ],
+        "key": "github-markdown-prose",
+        "resolve": "closest",
+        "atomic": true
+      },
+      {
+        "css": [
+          ".markdown-title",
+          "main h1 > [class*=\"markdownTitle\"]",
+          ".gh-header-title .js-issue-title",
+          "[data-testid=\"discussion-title\"]",
+          "section[aria-labelledby] .release-title"
+        ],
+        "key": "github-markdown-title",
+        "resolve": "closest",
+        "atomic": true
+      },
+      {
+        "css": [
+          "h1.gh-header-title .js-issue-title",
+          "[data-testid=\"issue-title\"]",
+          "[data-testid=\"pull-request-title\"]",
+          "[data-testid=\"issue-pr-title-link\"]",
+          "a[data-testid=\"issue-listitem-title-link\"]",
+          "[data-testid=\"listitem-title-link\"]"
+        ],
+        "key": "github-issue-or-pr-title",
+        "resolve": "closest",
+        "atomic": true
+      },
+      {
+        "css": [
+          ".markdown-body li",
+          ".markdown-body blockquote",
+          ".markdown-body figcaption",
+          ".markdown-body dt",
+          ".markdown-body dd",
+          ".markdown-body th",
+          ".markdown-body td",
+          ".markdown-body [data-testid^=\"tasklist-item-\"] [class*=\"TaskListItem-module__task-list-html__\"]"
+        ],
+        "key": "github-markdown-prose",
+        "resolve": "self",
+        "atomic": false
+      },
+      {
+        "css": [".markdown-body p:has(> br)"],
+        "key": "github-markdown-lines",
+        "resolve": "closest",
+        "splitOnBr": true
+      },
+      {
+        "css": [
+          ".markdown-body p",
+          ".markdown-body h1",
+          ".markdown-body h2",
+          ".markdown-body h3",
+          ".markdown-body h4",
+          ".markdown-body h5",
+          ".markdown-body h6",
+          ".markdown-body summary"
+        ],
+        "key": "github-markdown-prose",
+        "resolve": "closest"
+      },
+      {
+        "css": [
+          "[itemprop=\"about\"]",
+          "[itemprop=\"description\"]",
+          "[data-testid=\"repository-description\"]",
+          "[data-component=\"SplitPageLayout.Pane\"] h2 + p[data-component=\"Text\"], [class*=\"sidebarSection\"] > h2 + p[data-component=\"Text\"]",
+          ".repo-description p",
+          ".repos-list-description",
+          "main article.Box-row > h2:has(> a[href]) + p",
+          "p.f4.my-3"
+        ],
+        "key": "github-repository-description",
+        "resolve": "closest",
+        "atomic": true
+      }
+    ],
+    "protect": [
+      "[class*=\"PullsListItem-module__description__\"]",
+      "main [data-listview-component=\"items-list\"] > li:has([data-testid=\"listitem-title-link\"]) [data-testid=\"timestamp-container\"]:not(.markdown-body):not(.markdown-body *):not([data-testid=\"listitem-title-link\"] *):not(:has([data-testid=\"listitem-title-link\"]))",
+      "[data-testid=\"issue-labels\"]",
+      "span[class*=\"IssueLabel\"]",
+      "[data-testid=\"list-row-repo-name-and-number\"]",
+      "[data-testid=\"created-at\"]",
+      "[data-testid=\"issues-list-surface\"] [class*=\"Description-module__container\"]",
+      "[data-testid=\"issues-list-surface\"] div:has(> span > [data-testid=\"author-filter-link\"]):has(> span > [data-testid=\"issue-activity-timestamp\"])",
+      "[data-testid=\"issues-list-surface\"] [data-testid=\"issue-activity-timestamp\"]",
+      "[class*=\"IssueItem-module__defaultNumberDescription\"]",
+      "[class*=\"PinnedIssue-module__metadataContainer\"]",
+      "[class*=\"PinnedIssue-module__issueMetadata\"]",
+      "[class*=\"IssueBodyHeader-module__IssueBodyHeaderContainer\"]",
+      "main a[data-testid=\"issue-body-header-author\"][data-hovercard-type=\"user\"][href]:not(.markdown-body):not(.markdown-body *)",
+      "main [data-testid=\"comment-header\"]:not(.markdown-body):not(.markdown-body *):not(:has(.markdown-body))",
+      "main #issue-timeline a[data-testid=\"actor-link\"][href]:not(.markdown-body):not(.markdown-body *)",
+      "[aria-live]",
+      "[role=\"status\"]",
+      "[role=\"alert\"]",
+      "[data-turbo-permanent]",
+      "[data-turbo-temporary]",
+      "relative-time",
+      "time-ago",
+      "local-time",
+      "[class*=\"ReposListItem-module__TopicsList\"]",
+      "[data-listview-component=\"items-list\"] [class*=\"TopicsList__\"]",
+      "[class*=\"ReposListItem-module__LabelsContainer\"]",
+      "[data-listview-component=\"items-list\"] [class*=\"LabelsContainer__\"]",
+      "[data-listview-item-visibility-label=\"true\"]"
+    ],
+    "exclude": [
+      "[class*=\"PullsListItem-module__description__\"]",
+      "main [data-listview-component=\"items-list\"] > li:has([data-testid=\"listitem-title-link\"]) [data-testid=\"timestamp-container\"]:not(.markdown-body):not(.markdown-body *):not([data-testid=\"listitem-title-link\"] *):not(:has([data-testid=\"listitem-title-link\"]))",
+      "dialog",
+      "[role=\"dialog\"]",
+      "[data-testid=\"search-modal\"]",
+      "[data-target=\"query-builder.queryBuilder\"]",
+      "[data-target=\"qbsearch-input.queryBuilder\"]",
+      ".js-command-palette-dialog",
+      "#command-palette-pjax-container",
+      "form[role=\"search\"]",
+      ".js-site-search-form",
+      "input[data-target=\"qbsearch-input.inputButton\"]",
+      "[data-testid=\"issue-labels\"]",
+      "span[class*=\"IssueLabel\"]",
+      "[data-testid=\"list-row-repo-name-and-number\"]",
+      "[data-testid=\"created-at\"]",
+      "[data-testid=\"issues-list-surface\"] [class*=\"Description-module__container\"]",
+      "[data-testid=\"issues-list-surface\"] div:has(> span > [data-testid=\"author-filter-link\"]):has(> span > [data-testid=\"issue-activity-timestamp\"])",
+      "[data-testid=\"issues-list-surface\"] [data-testid=\"issue-activity-timestamp\"]",
+      "[class*=\"IssueItem-module__defaultNumberDescription\"]",
+      "[class*=\"PinnedIssue-module__metadataContainer\"]",
+      "[class*=\"PinnedIssue-module__issueMetadata\"]",
+      "[class*=\"IssueBodyHeader-module__IssueBodyHeaderContainer\"]",
+      "[class*=\"ReposListItem-module__TopicsList\"]",
+      "[data-listview-component=\"items-list\"] [class*=\"TopicsList__\"]",
+      "[class*=\"ReposListItem-module__LabelsContainer\"]",
+      "[data-listview-component=\"items-list\"] [class*=\"LabelsContainer__\"]",
+      "[data-listview-item-visibility-label=\"true\"]"
+    ],
+    "watchIgnore": [
+      "[data-testid=\"commit-group-title\"], [data-testid=\"results-list\"] .search-title a:not([href*=\"/issues/\"]):not([href*=\"/pull/\"]):not([href*=\"/discussions/\"]), [data-testid=\"results-list\"] a[href*=\"/topics/\"], [itemprop=\"keywords\"][class*=\"languageName\"], a[href*=\"/search?l=\"]",
+      ".BorderGrid-cell:has(a[href*=\"language=\"]), .BorderGrid-cell:has(a[href*=\"/graphs/contributors\"]), [data-testid=\"languages\"], .repository-lang-stats, .repository-lang-stats-graph, .topic-tag, .topic-tag-link",
+      ".react-directory-filename-column, .react-directory-commit-age, [data-testid=\"author-avatar\"], [data-testid=\"commit-sha\"], .blob-wrapper:not(:has(.markdown-body)), .diff-table [data-code-marker], .Label, .IssueLabel, .js-issue-label, .TimelineItem-badge, .Progress, .js-suggested-changes-blob, [data-testid=\"workflow-run-logs\"]",
+      "button, input, select, textarea, [contenteditable]:not([contenteditable=\"false\"])",
+      "[role=\"button\"]:not(summary), [role=\"toolbar\"], [role=\"menu\"], [role=\"menuitem\"], [role=\"tablist\"], [role=\"tab\"], [role=\"combobox\"]",
+      "[role=\"navigation\"], .UnderlineNav, .AppHeader, .file-actions, .js-file-header, .file-info, .comment-reactions, .js-comment-form",
+      ".react-code-text, .react-code-line, .blob-num, .diff-line-num, .js-blob-code-container pre, [data-code-marker], [data-testid=\"diff-line-number\"]",
+      ".timeline-comment-header, .timeline-comment-header-text, .TimelineItem-badge, .js-comment-metadata, .js-issue-assignees, .review-requested",
+      "[data-listview-item-title-container] h4:has(a[href]):not(:has(a[href*=\"/commit/\"])):not(:has([data-testid*=\"title-link\"])), .repository-content .file-navigation, .repository-content .react-directory-filename-column",
+      ".commit-ref, .branch-name, .sha, .commit-id, .user-mention, .team-mention, .issue-link[data-hovercard-type]:not(.react-directory-commit-message *, [data-testid=latest-commit-html] *, .commit-title *, .commit-message *, [data-testid=commit-row-message] *, [data-testid=commit-title] *, [data-listview-item-title-container] h4 *, [data-component=\"PageHeader.Description\"] *), .author[data-hovercard-type=\"user\"]",
+      "a[href*=\"/releases/download/\"], a[href*=\"/archive/refs/\"], a[data-testid=\"download-link\"], [data-testid=\"breadcrumbs\"], [data-testid=\"repo-name\"]",
+      "[class*=\"PullsListItem-module__description__\"]",
+      "main:has([data-target=\"react-app.reactRoot\"] > meta[name=\"react-app-name\"][content=\"pull-requests\"]) header[data-component=\"PageLayout.Header\"] h1[data-testid=\"header-title\"]:not(.markdown-body,.markdown-body *)",
+      "main [data-listview-component=\"items-list\"] > li:has([data-testid=\"listitem-title-link\"]) [data-testid=\"timestamp-container\"]:not(.markdown-body):not(.markdown-body *):not([data-testid=\"listitem-title-link\"] *):not(:has([data-testid=\"listitem-title-link\"]))",
+      "[data-testid=\"issue-labels\"]",
+      "span[class*=\"IssueLabel\"]",
+      "[data-testid=\"list-row-repo-name-and-number\"]",
+      "[data-testid=\"created-at\"]",
+      "[data-testid=\"issues-list-surface\"] [class*=\"Description-module__container\"]",
+      "[data-testid=\"issues-list-surface\"] div:has(> span > [data-testid=\"author-filter-link\"]):has(> span > [data-testid=\"issue-activity-timestamp\"])",
+      "[data-testid=\"issues-list-surface\"] [data-testid=\"issue-activity-timestamp\"]",
+      "[class*=\"IssueItem-module__defaultNumberDescription\"]",
+      "[class*=\"PinnedIssue-module__metadataContainer\"]",
+      "[class*=\"PinnedIssue-module__issueMetadata\"]",
+      "[class*=\"IssueBodyHeader-module__IssueBodyHeaderContainer\"]",
+      "main a[data-testid=\"issue-body-header-author\"][data-hovercard-type=\"user\"][href]:not(.markdown-body):not(.markdown-body *)",
+      "main [data-testid=\"comment-header\"]:not(.markdown-body):not(.markdown-body *):not(:has(.markdown-body))",
+      "main #issue-timeline a[data-testid=\"actor-link\"][href]:not(.markdown-body):not(.markdown-body *)",
+      "dialog",
+      "[role=\"dialog\"]",
+      "form[role=\"search\"]",
+      "[aria-live]",
+      "[role=\"status\"]",
+      "[role=\"alert\"]",
+      "[data-turbo-permanent]",
+      "[data-turbo-temporary]",
+      "relative-time",
+      "time-ago",
+      "local-time",
+      "[class*=\"ReposListItem-module__TopicsList\"]",
+      "[data-listview-component=\"items-list\"] [class*=\"TopicsList__\"]",
+      "[class*=\"ReposListItem-module__LabelsContainer\"]",
+      "[data-listview-component=\"items-list\"] [class*=\"LabelsContainer__\"]",
+      "[data-listview-item-visibility-label=\"true\"]"
+    ],
+    "omit": [
+      "[data-testid=\"commit-group-title\"], [data-testid=\"results-list\"] .search-title a:not([href*=\"/issues/\"]):not([href*=\"/pull/\"]):not([href*=\"/discussions/\"]), [data-testid=\"results-list\"] a[href*=\"/topics/\"], [itemprop=\"keywords\"][class*=\"languageName\"], a[href*=\"/search?l=\"]",
+      ".BorderGrid-cell:has(a[href*=\"language=\"]), .BorderGrid-cell:has(a[href*=\"/graphs/contributors\"]), [data-testid=\"languages\"], .repository-lang-stats, .repository-lang-stats-graph, .topic-tag, .topic-tag-link",
+      ".react-directory-filename-column, .react-directory-commit-age, [data-testid=\"author-avatar\"], [data-testid=\"commit-sha\"], .blob-wrapper:not(:has(.markdown-body)), .diff-table [data-code-marker], .Label, .IssueLabel, .js-issue-label, .TimelineItem-badge, .Progress, .js-suggested-changes-blob, [data-testid=\"workflow-run-logs\"]",
+      "button, input, select, textarea, [contenteditable]:not([contenteditable=\"false\"])",
+      "[role=\"button\"]:not(summary), [role=\"toolbar\"], [role=\"menu\"], [role=\"menuitem\"], [role=\"tablist\"], [role=\"tab\"], [role=\"combobox\"]",
+      "[role=\"navigation\"], .UnderlineNav, .AppHeader, .file-actions, .js-file-header, .file-info, .comment-reactions, .js-comment-form",
+      ".react-code-text, .react-code-line, .blob-num, .diff-line-num, .js-blob-code-container pre, [data-code-marker], [data-testid=\"diff-line-number\"]",
+      ".timeline-comment-header, .timeline-comment-header-text, .TimelineItem-badge, .js-comment-metadata, .js-issue-assignees, .review-requested",
+      "[data-listview-item-title-container] h4:has(a[href]):not(:has(a[href*=\"/commit/\"])):not(:has([data-testid*=\"title-link\"])), .repository-content .file-navigation, .repository-content .react-directory-filename-column",
+      ".commit-ref, .branch-name, .sha, .commit-id, .user-mention, .team-mention, .issue-link[data-hovercard-type]:not(.react-directory-commit-message *, [data-testid=latest-commit-html] *, .commit-title *, .commit-message *, [data-testid=commit-row-message] *, [data-testid=commit-title] *, [data-listview-item-title-container] h4 *, [data-component=\"PageHeader.Description\"] *), .author[data-hovercard-type=\"user\"]",
+      "a[href*=\"/releases/download/\"], a[href*=\"/archive/refs/\"], a[data-testid=\"download-link\"], [data-testid=\"breadcrumbs\"], [data-testid=\"repo-name\"]",
+      "main:has([data-target=\"react-app.reactRoot\"] > meta[name=\"react-app-name\"][content=\"pull-requests\"]) header[data-component=\"PageLayout.Header\"] h1[data-testid=\"header-title\"]:not(.markdown-body,.markdown-body *)",
+      "main [data-listview-component=\"items-list\"] > li:has([data-testid=\"listitem-title-link\"]) [data-testid=\"timestamp-container\"]:not(.markdown-body):not(.markdown-body *):not([data-testid=\"listitem-title-link\"] *):not(:has([data-testid=\"listitem-title-link\"]))",
+      "[class*=\"ReposListItem-module__TopicsList\"]",
+      "[data-listview-component=\"items-list\"] [class*=\"TopicsList__\"]",
+      "[class*=\"ReposListItem-module__LabelsContainer\"]",
+      "[data-listview-component=\"items-list\"] [class*=\"LabelsContainer__\"]",
+      "[data-listview-item-visibility-label=\"true\"]"
+    ]
+  },
+  {
+    "id": "x",
+    "name": "X / Twitter",
+    "match": {
+      "hosts": [
+        "*.x.com",
+        "*.twitter.com"
+      ]
+    },
+    "priority": 400,
+    "mode": "augment",
+    "content": [
+      {
+        "css": [
+          "[data-testid=\"tweetText\"]"
+        ],
+        "key": "x-post-text",
+        "resolve": "closest"
+      },
+      {
+        "css": [
+          "[data-testid=\"UserDescription\"]",
+          "aside section > div > div > div > div.items-center.justify-between + div.line-clamp-4:not([role])"
+        ],
+        "key": "x-user-description",
+        "resolve": "closest"
+      },
+      {
+        "css": [
+          "[data-testid=\"twitterArticleReadView\"] p"
+        ],
+        "key": "x-article-prose",
+        "resolve": "closest"
+      }
+    ],
+    "protect": [
+      "time",
+      "[role=\"progressbar\"]",
+      "[data-testid=\"app-bar-back\"]",
+      "main article span:has(+ span > a.x-link[href^=\"/\"]:not([href^=\"//\"]) > span.text-secondary.line-clamp-1) > a.x-link[href^=\"/\"]:not([href^=\"//\"]) > div.text-body.font-bold.line-clamp-1:not([dir=\"auto\"] *)"
+    ],
+    "exclude": [
+      "[data-testid=\"tweetTextarea_0\"]",
+      "[data-testid=\"DMComposerTextInput\"]",
+      "[data-testid=\"User-Name\"]",
+      "[data-testid=\"UserName\"]",
+      "main article div:has(> video) > [data-slot=\"xds-context-menu-trigger\"] span:has(> span > .x-avatar > img[alt^=\"@\"]) > div > span > div.text-white.line-clamp-1:not([dir=\"auto\"]):not([dir=\"auto\"] *)",
+      "main article div:has(> [data-engagement-action=\"reply\"]):has(> [data-engagement-action=\"retweet\"]):has(> [data-engagement-action=\"like\"])"
+    ],
+    "watchIgnore": [
+      "main article span:has(+ span > a.x-link[href^=\"/\"]:not([href^=\"//\"]) > span.text-secondary.line-clamp-1) > a.x-link[href^=\"/\"]:not([href^=\"//\"]) > div.text-body.font-bold.line-clamp-1:not([dir=\"auto\"] *)"
+    ]
+  },
+  {
+    "id": "x-post-expand-control",
+    "name": "X 帖子展开控件",
+    "allScopes": true,
+    "match": {
+      "hosts": [
+        "*.x.com",
+        "*.twitter.com"
+      ]
+    },
+    "priority": 410,
+    "mode": "augment",
+    "omit": [
+      "article [data-testid=\"tweet-text-show-more-link\"]",
+      "article div[dir=\"auto\"] button",
+      "article div[dir=\"auto\"] [role=\"button\"]",
+      "article div[dir=\"auto\"] + button.text-brand"
+    ]
+  },
+  {
+    "id": "reddit",
+    "name": "Reddit",
+    "match": {
+      "hosts": [
+        "*.reddit.com",
+        "*.redd.it"
+      ]
+    },
+    "priority": 390,
+    "mode": "focus",
+    "content": [
+      {
+        "css": [
+          "shreddit-post [slot=\"title\"]",
+          "h1[id^=\"post-title-\"]"
+        ],
+        "key": "reddit-post-title",
+        "resolve": "closest",
+        "atomic": true
+      },
+      {
+        "css": [
+          "shreddit-post [slot=\"text-body\"] p",
+          "shreddit-post [slot=\"text-body\"] li",
+          "shreddit-post [slot=\"text-body\"] blockquote",
+          "shreddit-post [slot=\"text-body\"] h1",
+          "shreddit-post [slot=\"text-body\"] h2",
+          "shreddit-post [slot=\"text-body\"] h3",
+          "shreddit-post [slot=\"text-body\"] h4",
+          "shreddit-post [slot=\"text-body\"] h5",
+          "shreddit-post [slot=\"text-body\"] h6",
+          "[data-testid=\"post-content\"] p",
+          "[data-testid=\"post-content\"] li",
+          "[data-testid=\"post-content\"] blockquote",
+          "[data-click-id=\"text\"] p",
+          "[data-click-id=\"text\"] li",
+          "[data-click-id=\"body\"] p",
+          "[data-click-id=\"body\"] h1",
+          "[data-click-id=\"body\"] h2",
+          "[data-click-id=\"body\"] h3",
+          "[data-click-id=\"body\"] h4",
+          "[data-click-id=\"body\"] h5",
+          "[data-click-id=\"body\"] h6"
+        ],
+        "key": "reddit-post-prose",
+        "resolve": "closest"
+      },
+      {
+        "css": [
+          "shreddit-comment [slot=\"comment\"] p",
+          "shreddit-comment [slot=\"comment\"] h1",
+          "shreddit-comment [slot=\"comment\"] h2",
+          "shreddit-comment [slot=\"comment\"] h3",
+          "shreddit-comment [slot=\"comment\"] h4",
+          "shreddit-comment [slot=\"comment\"] h5",
+          "shreddit-comment [slot=\"comment\"] h6",
+          "shreddit-comment [id$=\"-comment-rtjson-content\"] p",
+          "shreddit-comment [id$=\"-comment-rtjson-content\"] h1",
+          "shreddit-comment [id$=\"-comment-rtjson-content\"] h2",
+          "shreddit-comment [id$=\"-comment-rtjson-content\"] h3",
+          "shreddit-comment [id$=\"-comment-rtjson-content\"] h4",
+          "shreddit-comment [id$=\"-comment-rtjson-content\"] h5",
+          "shreddit-comment [id$=\"-comment-rtjson-content\"] h6",
+          "[data-testid=\"comment\"] p",
+          "[data-testid=\"comment\"] li",
+          "[data-click-id=\"comment\"] p"
+        ],
+        "key": "reddit-comment-prose",
+        "resolve": "closest"
+      },
+      {
+        "css": [
+          "shreddit-comment [slot=\"comment\"] li",
+          "shreddit-comment [slot=\"comment\"] blockquote",
+          "shreddit-comment [slot=\"comment\"] th",
+          "shreddit-comment [slot=\"comment\"] td",
+          "shreddit-comment [slot=\"comment\"] li div",
+          "shreddit-comment [slot=\"comment\"] blockquote div",
+          "shreddit-comment [slot=\"comment\"] th div",
+          "shreddit-comment [slot=\"comment\"] td div",
+          "shreddit-comment [id$=\"-comment-rtjson-content\"] li",
+          "shreddit-comment [id$=\"-comment-rtjson-content\"] blockquote",
+          "shreddit-comment [id$=\"-comment-rtjson-content\"] th",
+          "shreddit-comment [id$=\"-comment-rtjson-content\"] td",
+          "shreddit-comment [id$=\"-comment-rtjson-content\"] li div",
+          "shreddit-comment [id$=\"-comment-rtjson-content\"] blockquote div",
+          "shreddit-comment [id$=\"-comment-rtjson-content\"] th div",
+          "shreddit-comment [id$=\"-comment-rtjson-content\"] td div"
+        ],
+        "key": "reddit-comment-prose",
+        "resolve": "self",
+        "atomic": false
+      },
+      {
+        "css": [
+          "shreddit-profile-comment [id$=\"-post-rtjson-content\"] p",
+          "shreddit-profile-comment [id$=\"-post-rtjson-content\"] li",
+          "shreddit-profile-comment [id$=\"-post-rtjson-content\"] blockquote",
+          "shreddit-profile-comment [id$=\"-post-rtjson-content\"] h1",
+          "shreddit-profile-comment [id$=\"-post-rtjson-content\"] h2",
+          "shreddit-profile-comment [id$=\"-post-rtjson-content\"] h3",
+          "shreddit-profile-comment [id$=\"-post-rtjson-content\"] h4",
+          "shreddit-profile-comment [id$=\"-post-rtjson-content\"] h5",
+          "shreddit-profile-comment [id$=\"-post-rtjson-content\"] h6"
+        ],
+        "key": "reddit-profile-comment-prose",
+        "resolve": "closest"
+      },
+      {
+        "css": [
+          "shreddit-profile-comment [id$=\"-post-rtjson-content\"]"
+        ],
+        "key": "reddit-profile-comment-body",
+        "resolve": "self",
+        "atomic": false
+      },
+      {
+        "css": [
+          "shreddit-profile-comment h2 a"
+        ],
+        "key": "reddit-profile-card-title",
+        "resolve": "closest",
+        "atomic": true
+      },
+      {
+        "css": [
+          "[data-testid=\"post-title-text\"]"
+        ],
+        "key": "reddit-search-title",
+        "resolve": "self",
+        "atomic": true
+      },
+      {
+        "css": [
+          "[data-testid=\"search-comment-content\"] p",
+          "[data-testid=\"search-comment-content\"] li",
+          "[data-testid=\"search-comment-content\"] blockquote",
+          "[data-testid=\"search-comment-content\"]"
+        ],
+        "key": "reddit-search-comment",
+        "resolve": "self",
+        "atomic": false
+      }
+    ],
+    "protect": [
+      "button",
+      "[role=\"button\"]",
+      "[role=\"menuitem\"]",
+      "faceplate-timeago",
+      "[data-testid=\"post_timestamp\"]",
+      "[data-testid=\"vote-arrows\"]"
+    ],
+    "exclude": [
+      "reddit-composer",
+      "[data-testid=\"comment-submission-form\"]"
+    ],
+    "watchIgnore": [
+      "button",
+      "[role=\"button\"]",
+      "[role=\"menuitem\"]",
+      "faceplate-timeago",
+      "[data-testid=\"post_timestamp\"]",
+      "[data-testid=\"vote-arrows\"]",
+      "shreddit-status",
+      "[aria-live]"
+    ]
+  },
+  {
+    "id": "hacker-news",
+    "name": "Hacker News",
+    "match": {
+      "hosts": [
+        "news.ycombinator.com"
+      ]
+    },
+    "priority": 380,
+    "mode": "augment",
+    "content": [
+      {
+        "css": [
+          ".titleline > a"
+        ],
+        "key": "hacker-news-story-title",
+        "resolve": "closest",
+        "atomic": true
+      },
+      {
+        "css": [
+          ".commtext p",
+          ".toptext p"
+        ],
+        "key": "hacker-news-discussion-paragraph",
+        "resolve": "closest",
+        "atomic": true
+      },
+      {
+        "css": [
+          ".commtext",
+          ".toptext"
+        ],
+        "key": "hacker-news-comment-prose",
+        "resolve": "self",
+        "atomic": false
+      }
+    ],
+    "protect": [
+      ".rank",
+      ".sitestr",
+      ".score",
+      ".hnuser",
+      ".age",
+      ".subtext",
+      ".pagetop"
+    ],
+    "exclude": [
+      ".rank",
+      ".votelinks",
+      ".comhead",
+      ".subtext",
+      ".pagetop",
+      ".reply",
+      ".morelink",
+      ".yclinks",
+      "form"
+    ],
+    "watchIgnore": [
+      ".rank",
+      ".votelinks",
+      ".comhead",
+      ".subtext",
+      ".pagetop",
+      ".reply",
+      ".morelink",
+      ".yclinks",
+      "form",
+      ".age",
+      ".score",
+      ".hnuser",
+      ".sitestr"
+    ]
+  },
+  {
+    "id": "youtube",
+    "name": "YouTube",
+    "match": {
+      "hosts": [
+        "*.youtube.com",
+        "youtu.be"
+      ]
+    },
+    "priority": 370,
+    "mode": "augment",
+    "content": [
+      {
+        "css": [
+          "ytd-watch-metadata h1 yt-formatted-string"
+        ],
+        "key": "youtube-video-title",
+        "resolve": "closest",
+        "atomic": true
+      },
+      {
+        "css": [
+          "ytd-video-renderer .metadata-snippet-text"
+        ],
+        "key": "youtube-search-card-description",
+        "resolve": "closest",
+        "atomic": true
+      },
+      {
+        "css": [
+          "#description-inline-expander yt-attributed-string",
+          "ytd-text-inline-expander yt-attributed-string"
+        ],
+        "key": "youtube-description",
+        "resolve": "closest"
+      },
+      {
+        "css": [
+          "ytd-comment-view-model #content-text",
+          "ytd-comment-renderer #content-text"
+        ],
+        "key": "youtube-comment",
+        "resolve": "closest"
+      },
+      {
+        "css": [
+          "ytd-transcript-segment-renderer .segment-text"
+        ],
+        "key": "youtube-transcript-segment",
+        "resolve": "closest"
+      }
+    ],
+    "protect": [
+      "#owner-sub-count",
+      "#info span",
+      "yt-formatted-string#vote-count-middle"
+    ],
+    "exclude": [
+      "#movie_player",
+      "ytd-live-chat-frame",
+      "yt-live-chat-app",
+      "ytd-video-preview",
+      "input#search",
+      "ytd-comment-simplebox-renderer",
+      "ytd-video-renderer ytd-channel-name",
+      "ytd-video-renderer #metadata-line",
+      "yt-lockup-view-model yt-content-metadata-view-model a[href^=\"/@\"]"
+    ],
+    "watchIgnore": [
+      "ytd-video-renderer ytd-channel-name",
+      "ytd-video-renderer #metadata-line",
+      "yt-lockup-view-model yt-content-metadata-view-model a[href^=\"/@\"]"
+    ]
+  },
+  {
+    "id": "gnu-manual",
+    "name": "GNU 手册",
+    "match": {
+      "hosts": [
+        "*.gnu.org"
+      ]
+    },
+    "priority": 360,
+    "mode": "augment",
+    "content": [
+      {
+        "css": [
+          ".section-level-extent > p",
+          ".chapter-level-extent > p",
+          ".subsection-level-extent > p"
+        ],
+        "key": "gnu-manual-prose",
+        "resolve": "closest"
+      }
+    ],
+    "exclude": [
+      ".nav-panel"
+    ]
+  },
+  {
+    "id": "learnopengl",
+    "name": "LearnOpenGL",
+    "match": {
+      "hosts": [
+        "*.learnopengl.com"
+      ]
+    },
+    "priority": 300,
+    "mode": "augment",
+    "exclude": [
+      "#nav"
+    ]
+  },
+  {
+    "id": "x-chat",
+    "name": "X Chat 消息页脚",
+    "match": {
+      "hosts": [
+        "chat.x.com"
+      ]
+    },
+    "priority": 410,
+    "mode": "augment",
+    "omit": [
+      "div.flex.items-center.ml-auto.shrink-0.gap-1"
+    ]
+  },
+  {
+    "id": "man7",
+    "name": "Linux man-pages",
+    "match": {"hosts": ["man7.org"], "paths": ["/linux/man-pages/man*/*.html"]},
+    "priority": 360,
+    "allScopes": true,
+    "mode": "augment",
+    "literalTokens": ["pre b", "pre i"],
+    "omit": ["h2 .top-link", "pre .headline", "pre .footline"]
+  },
+  {
+    "id": "ubuntu-manpage",
+    "name": "Ubuntu 命令手册",
+    "match": {
+      "hosts": [
+        "manpages.ubuntu.com"
+      ],
+      "paths": [
+        "/manpages/*/man0*/*.html",
+        "/manpages/*/man1*/*.html",
+        "/manpages/*/man2*/*.html",
+        "/manpages/*/man3*/*.html",
+        "/manpages/*/man4*/*.html",
+        "/manpages/*/man5*/*.html",
+        "/manpages/*/man6*/*.html",
+        "/manpages/*/man7*/*.html",
+        "/manpages/*/man8*/*.html",
+        "/manpages/*/man9*/*.html"
+      ]
+    },
+    "priority": 360,
+    "mode": "augment",
+    "literalTokens": [
+      "#manpage-content section.Sh b",
+      "#manpage-content section.Sh i"
+    ],
+    "omit": [
+      "#main-content h1",
+      "#manpage-content > #synopsis + section.Sh"
+    ],
+    "watchIgnore": [
+      "#main-content h1",
+      "#manpage-content > #synopsis + section.Sh"
+    ],
+    "literalLabels": [
+      "#manpage-content > #description + section.Sh > p.Pp:has(+ .Bd-indent)"
+    ]
+  },
+  {
+    "id": "codeforces",
+    "name": "Codeforces",
+    "match": {
+      "hosts": [
+        "codeforces.com",
+        "www.codeforces.com"
+      ]
+    },
+    "priority": 380,
+    "mode": "augment",
+    "content": [
+      {
+        "css": [
+          "#sidebar .contest-state-phase",
+          "#sidebar .contest-state-phase ~ a"
+        ],
+        "key": "codeforces-contest-card-text",
+        "resolve": "closest",
+        "atomic": true
+      }
+    ],
+    "omit": [
+      ".countdown"
+    ],
+    "watchIgnore": [
+      ".countdown"
+    ]
+  },
+  {
+    "id": "linuxiac",
+    "name": "Linuxiac",
+    "match": {
+      "hosts": [
+        "linuxiac.com",
+        "www.linuxiac.com"
+      ]
+    },
+    "priority": 420,
+    "profile": "article",
+    "mode": "augment",
+    "content": [
+      {
+        "css": [
+          "#main h1.page-title",
+          "#main .page-description > p",
+          "#main .ultp-block-title",
+          "#main .ultp-block-excerpt"
+        ],
+        "key": "linuxiac-headlines-and-leads",
+        "atomic": true
+      }
+    ],
+    "exclude": [
+      "#header",
+      ".ct-breadcrumbs",
+      ".entry-meta",
+      ".ultp-block-meta-element"
+    ]
+  },
+  {
+    "id": "phoronix",
+    "name": "Phoronix",
+    "match": {
+      "hosts": [
+        "phoronix.com",
+        "www.phoronix.com"
+      ]
+    },
+    "priority": 420,
+    "mode": "augment",
+    "content": [
+      {
+        "css": [
+          "#main article.full h1"
+        ],
+        "key": "phoronix-headline",
+        "atomic": true
+      },
+      {
+        "css": [
+          "#main article.full .content"
+        ],
+        "key": "phoronix-article-lines",
+        "atomic": true,
+        "splitOnBr": true
+      }
+    ],
+    "protect": [
+      "pre",
+      "code",
+      "kbd",
+      "samp",
+      "input",
+      "textarea",
+      "button",
+      "select"
+    ],
+    "exclude": [
+      "nav",
+      "#linklist",
+      "#litemenu"
+    ]
+  },
+  {
+    "id": "omgubuntu-disqus-comments",
+    "name": "OMG! Ubuntu Comments",
+    "match": {
+      "hosts": ["disqus.com"],
+      "paths": ["/embed/comments/"]
+    },
+    "priority": 430,
+    "mode": "focus",
+    "content": [
+      {
+        "css": [".post-message p", ".post-message li", ".post-message blockquote"],
+        "key": "disqus-comment-text",
+        "atomic": true
+      }
+    ],
+    "protect": ["pre", "code", "kbd", "input", "textarea", "button", "select"]
+  },
+  {
+    "id": "kaggle-notebook-markdown",
+    "name": "Kaggle Notebook",
+    "match": {
+      "hosts": ["www.kaggleusercontent.com"],
+      "paths": ["/kf/*/__results__.html"]
+    },
+    "priority": 430,
+    "mode": "focus",
+    "content": [
+      {
+        "css": [
+          ".text_cell_render h1", ".text_cell_render h2", ".text_cell_render h3",
+          ".text_cell_render h4", ".text_cell_render h5", ".text_cell_render h6",
+          ".text_cell_render p", ".text_cell_render li", ".text_cell_render blockquote",
+          ".text_cell_render th", ".text_cell_render td", ".text_cell_render figcaption"
+        ],
+        "key": "kaggle-markdown-prose",
+        "atomic": true
+      }
+    ],
+    "protect": ["pre", "code", "kbd", "samp", "input", "textarea", "button", "select"],
+    "exclude": [".code_cell", ".input_prompt", ".output_prompt", ".output"]
+  },
+  {
+    "id": "video-native-captions",
+    "name": "视频与会议原生字幕",
+    "allScopes": true,
+    "match": {
+      "hosts": [
+        "meet.google.com",
+        "teams.microsoft.com",
+        "teams.live.com",
+        "teams.cloud.microsoft",
+        "*.zoom.us",
+        "*.zoom.com",
+        "*.udemy.com",
+        "*.disneyplus.com"
+      ]
+    },
+    "priority": 385,
+    "mode": "augment",
+    "exclude": [
+      ".ygicle.VbkSUe",
+      "[data-caption-text]",
+      "[data-tid=\"closed-caption-text\"]",
+      ".live-transcription-subtitle__item",
+      "[data-purpose=\"captions-cue-text\"]",
+      ".dss-hls-subtitle-overlay",
+      ".hive-subtitle-renderer",
+      ".shaka-text-container"
+    ]
+  }
+]

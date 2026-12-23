@@ -1,0 +1,519 @@
+<!--
+ @file src/app/options/OptionsApp.vue
+ 文件职责：实现扩展 Options 页的顶层布局，组织设置导航、全局搜索结果和学习中心入口，并把选中分区交给对应 feature UI。
+ 主要内容：侧栏负责分区、搜索与本地导航，关于行间译集中说明阅读特色、直达外观和逐句设置，并保留来源与许可。
+ 模块边界：组件负责页面壳、导航状态和主题、界面字体根属性同步（Popup 皮肤仅作用于扩展弹窗与设置页内的局部预览容器，不改动 Options 根节点），不定义具体配置字段、不直接写 browser.storage，也不实现词汇仓库；设置表单、收藏与阅读记录业务由各 feature 组件拥有；学习栏目加载失败的重载动作在普通设置页保留栏目参数，页内设置只重载宿主文档。
+-->
+<template>
+  <div class="settings-app" :class="{'has-overlay-close': Boolean(props.onClose)}" @click="dismissSearchOutside">
+    <aside class="sidebar">
+      <button type="button" class="brand" :aria-label="t('options.aboutTitle')" @click="selectSection('settings-about')">
+        <img :src="iconUrl" alt="" />
+        <div class="brand-copy">
+          <strong data-i18n-ignore>{{ t('common.brand') }}</strong>
+          <p class="sidebar-tagline" data-testid="brand-tagline" data-i18n-ignore>{{ t('brand.tagline') }}</p>
+        </div>
+      </button>
+
+      <label class="search-box">
+        <UiIcon name="search" :size="16" />
+        <input
+          ref="searchInput"
+          v-model.trim="query"
+          type="search"
+          :placeholder="t('options.search')"
+          :aria-label="t('options.search')"
+          @keydown.esc="query = ''"
+          @keydown.down="focusSearchResult"
+        />
+      </label>
+
+      <nav ref="navigationElement" :aria-label="t('options.navLabel')">
+        <section v-for="(group, index) in localizedNavigationGroups" :key="group.label" class="nav-group">
+          <button type="button" class="nav-group-toggle" :aria-expanded="isGroupOpen(index)" :aria-controls="`settings-nav-group-${index}`" @click="toggleGroup(index)">
+            <span>{{ group.label }}</span><span class="nav-chevron" :class="{open: isGroupOpen(index)}" aria-hidden="true">›</span>
+          </button>
+          <div v-show="isGroupOpen(index)" :id="`settings-nav-group-${index}`" class="nav-group-items">
+          <button
+            v-for="item in group.items"
+            :key="item.id"
+            type="button"
+            :data-section="item.id"
+            :class="{ active: activeSection === item.id }"
+            :aria-current="activeSection === item.id ? 'page' : undefined"
+            @click="selectSection(item.id)"
+          >
+            <span class="nav-icon"><SettingsNavigationIcon :section="item.id" /></span>
+            <strong>{{ item.label }}</strong>
+          </button>
+          </div>
+        </section>
+      </nav>
+      <select class="mobile-settings-navigation" :value="activeSection" :aria-label="t('options.navLabel')" @change="selectSection(($event.target as HTMLSelectElement).value)">
+        <optgroup v-for="group in localizedNavigationGroups" :key="group.label" :label="group.label">
+          <option v-for="item in group.items" :key="item.id" :value="item.id">{{ item.label }}</option>
+        </optgroup>
+      </select>
+    </aside>
+
+    <main class="workspace" :aria-label="activeItem.title">
+      <header v-show="((activePanels.length || hasSectionAnchors) && !userscriptUnavailableSection) || props.onClose" class="topbar">
+        <nav v-if="activePanels.length && !userscriptUnavailableSection" class="settings-page-tabs settings-subnavigation" :aria-label="t('options.categories')">
+        <button v-for="panel in activePanels" :key="panel.id" type="button" :data-settings-category="panel.id" :aria-current="activePanel === panel.id ? 'true' : undefined" @click="selectPanel(panel.id)">{{ t(panel.labelKey) }}</button>
+      </nav>
+        <SettingsSectionNavigation
+          v-else-if="!userscriptUnavailableSection"
+          ref="sectionNavigationElement"
+          :container="settingsContentElement"
+          :section-id="activeSection"
+          :panels="sectionPanels"
+          @availability-change="hasSectionAnchors = $event"
+          @navigate="cancelPendingSearchReveal?.()"
+        />
+        <button v-if="props.onClose" type="button" class="userscript-settings-close" :aria-label="t('common.close')" :title="t('common.close')" @click="props.onClose()">
+          <UiIcon name="close" :size="18" />
+        </button>
+      </header>
+
+      <div v-if="query && filteredResults.length" ref="searchResultsElement" class="search-results" @keydown.esc.stop.prevent="closeSearchResults">
+        <button v-for="result in filteredResults" :key="result.id" type="button" @click="selectResult(result)">
+          <span><strong>{{ result.label }}</strong><small>{{ result.searchDescription }}</small></span>
+          <UiIcon name="arrow-right" :size="14" />
+        </button>
+      </div>
+      <div v-else-if="query" class="search-empty">{{ t('options.searchEmpty', {query}) }}</div>
+
+
+
+      <section ref="settingsContentElement" class="settings-card" :class="{ 'services-view': activeSection === 'settings-services', 'translation-center-view': activeSection === 'settings-translation-center', 'vocabulary-view': activeSection === 'settings-vocabulary' }" :aria-label="activeItem.heading">
+        <KeepAlive>
+        <section v-if="userscriptUnavailableSection" :id="activeSection" class="userscript-unavailable" role="status">
+          <h2>{{ t('options.userscriptUnavailableTitle') }}</h2>
+          <p>{{ t('options.userscriptUnavailableDescription') }}</p>
+        </section>
+        <section v-else-if="activeSection === 'settings-about'" id="settings-about" class="about-page" :aria-label="t('options.aboutTitle')">
+          <header class="about-hero">
+            <div class="about-intro">
+              <div class="about-identity">
+                <img class="about-logo" :src="iconUrl" alt="" />
+                <div>
+                  <strong data-i18n-ignore>{{ t('common.brand') }}<template v-if="t('common.brand') !== 'LineGloss'"> · LineGloss</template></strong>
+                  <span class="about-version">V{{ version }} · {{ t('options.aboutHeroDescription') }}</span>
+                </div>
+              </div>
+              <h2 data-i18n-ignore>{{ t('brand.tagline') }}</h2>
+            </div>
+          </header>
+          <div class="about-grid" :aria-label="t('lineGloss.center')">
+            <button type="button" class="about-panel" @click="selectSection('settings-interface', 'translation-appearance-panel')">
+              <h3>{{ t('lineGloss.reading') }} <UiIcon name="arrow-right" :size="18" /></h3>
+              <p>{{ t('lineGloss.readingTip') }}</p>
+            </button>
+            <button type="button" class="about-panel" @click="selectSection('settings-translation', 'translation-sentence-highlight-style')">
+              <h3>{{ t('lineGloss.compare') }} <UiIcon name="arrow-right" :size="18" /></h3>
+              <p>{{ t('lineGloss.compareTip') }}</p>
+            </button>
+            <article class="about-panel">
+              <h3>{{ t('lineGloss.links') }}</h3>
+              <p>{{ t('lineGloss.linkTip') }}</p>
+              <div class="about-example"><a href="#settings-translation" @click.prevent="selectSection('settings-translation')">{{ t('lineGloss.page') }}</a></div>
+            </article>
+            <article class="about-panel">
+              <h3>{{ t('lineGloss.git') }}</h3>
+              <p>{{ t('lineGloss.gitTip') }}</p>
+              <div class="about-example" data-i18n-ignore><code>pnpm test</code> · <code>Reply</code> · <code>Merge</code></div>
+            </article>
+          </div>
+          <details class="about-credit">
+            <summary>{{ t('lineGloss.credit') }}</summary>
+            <p data-i18n-ignore>{{ t('lineGloss.source') }} · GPL-3.0-only</p>
+          </details>
+
+        </section>
+          <component
+            v-else
+            :is="activeSection === 'settings-vocabulary' ? LearningCenter : SettingsSections"
+            :key="activeSection === 'settings-vocabulary' ? 'learning' : 'settings'"
+            v-bind="contentComponentProps"
+          />
+        </KeepAlive>
+      </section>
+
+    </main>
+  </div>
+</template>
+
+<script setup lang="ts">
+import '@/src/features/settings/ui/components/settings-navigation.css'
+import UiIcon from '@/src/ui/components/UiIcon.vue'
+import {
+  SETTINGS_TABBED_SECTION_IDS,
+  settingsPagePanels,
+  resolveSettingsPanel,
+  filterNavigationItems,
+  filterSettingsSearchTargets,
+  isUiLanguageSearch,
+  settingsSearchTargets,
+  navigationGroups,
+  navigationItems,
+  resolveNavigationItem,
+  resolveRequestedSection,
+} from '@/src/features/settings/model/navigation';
+import { computed, defineAsyncComponent, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import SettingsNavigationIcon from '@/src/features/settings/ui/SettingsNavigationIcon.vue'
+import SettingsSectionNavigation from '@/src/features/settings/ui/components/SettingsSectionNavigation.vue'
+const SettingsSections = defineAsyncComponent(() => import('@/src/features/settings/ui/SettingsSections.vue'))
+const LearningCenter = defineAsyncComponent(() => import('@/src/features/settings/ui/LearningCenter.vue'))
+import {useUiI18n} from '@/src/ui/i18n'
+import {
+  config as runtimeConfig,
+  configReady,
+  subscribeConfig,
+} from '@/src/services/config/store'
+import {applyInterfaceFont, applyInterfaceTheme, registerInterfaceAppearanceRoot} from '@/src/ui/interfaceAppearance'
+import {browserCapabilities} from '@/src/platform/browser/capabilities'
+
+const props = defineProps<{
+  appearanceRoot?: HTMLElement | null
+  queryRoot?: ParentNode | null
+  settingsHashPrefix?: string
+  initialSection?: string
+  locationRouting?: 'internal'
+  onClose?: () => void
+}>()
+let disposed = false
+const version = process.env.VUE_APP_VERSION
+const iconUrl = globalThis.__FLUENTREAD_ICON_DATA__ || '/icon/128.png'
+const {t, translateLegacy} = useUiI18n()
+const query = ref('')
+const searchInput = ref<HTMLInputElement>()
+const searchResultsElement = ref<HTMLElement>()
+
+function dismissSearchOutside(event: MouseEvent) {
+  if (query.value && event.target instanceof Element && !event.target.closest('.search-box, .search-results, .search-empty')) {
+    query.value = ''
+  }
+}
+
+function focusSearchResult(event: KeyboardEvent) {
+  const result = searchResultsElement.value?.querySelector('button')
+  if (event.isComposing || !result) return
+  event.preventDefault()
+  result.focus()
+}
+
+function closeSearchResults() {
+  query.value = ''
+  searchInput.value?.focus()
+}
+
+function sectionFromHash(hash: string): string {
+  if (!props.settingsHashPrefix) return hash.replace(/^#/, '')
+  const prefix = `${props.settingsHashPrefix}/`
+  return hash.startsWith(prefix) ? hash.slice(prefix.length) : ''
+}
+
+function hashForSection(section: string): string {
+  return props.settingsHashPrefix ? `${props.settingsHashPrefix}/${section}` : `#${section}`
+}
+
+const initialDestination = props.initialSection || sectionFromHash(window.location.hash)
+const activeSection = ref(resolveRequestedSection(initialDestination))
+const expandedGroups = ref(new Set<number>(navigationGroups.map((_, index) => index)))
+function isGroupOpen(index: number): boolean {
+  return expandedGroups.value.has(index)
+}
+function toggleGroup(index: number): void {
+  const next = new Set(expandedGroups.value)
+  if (next.has(index)) next.delete(index)
+  else next.add(index)
+  expandedGroups.value = next
+}
+const selectedPanels = ref<Record<string, string>>({[activeSection.value]: resolveSettingsPanel(initialDestination)})
+const informationHighlightAvailable = import.meta.env.BROWSER !== 'userscript' && browserCapabilities.browser !== 'userscript'
+const isAvailableSettingsEntry = (entry: {id: string}) => entry.id !== 'information-highlight' || informationHighlightAvailable
+const sectionPanels = computed(() => (settingsPagePanels[activeSection.value] || [])
+  .filter(isAvailableSettingsEntry))
+const activePanels = computed(() => SETTINGS_TABBED_SECTION_IDS.has(activeSection.value) ? settingsPagePanels[activeSection.value] : [])
+const activePanel = computed(() => resolveSettingsPanel(activeSection.value, selectedPanels.value[activeSection.value]))
+function selectPanel(id: string): void {
+  selectSection(activeSection.value, id)
+}
+const userscriptUnavailableSections = new Set([
+  'settings-image-translation',
+  'settings-area-translation',
+  'settings-video',
+  'settings-translation-stats',
+  'settings-model-usage',
+])
+const userscriptUnavailableSection = computed(() => browserCapabilities.browser === 'userscript'
+  && userscriptUnavailableSections.has(activeSection.value))
+const navigationElement = ref<HTMLElement | null>(null)
+const settingsContentElement = ref<HTMLElement | null>(null)
+const hasSectionAnchors = ref(false)
+const sectionNavigationElement = ref<{cancelPendingAnchor: () => void; highlightAnchor: (id: string) => void} | null>(null)
+const mobileNavigationMedia = window.matchMedia('(max-width: 700px)')
+const systemThemeMedia = window.matchMedia('(prefers-color-scheme: dark)')
+function syncInterfaceTheme(theme: string | undefined): void {
+  if (disposed) return
+  applyInterfaceTheme(theme === 'dark' || ((!theme || theme === 'auto') && systemThemeMedia.matches), props.appearanceRoot)
+}
+function handleSystemThemeChange(): void {
+  syncInterfaceTheme(runtimeConfig.theme)
+}
+let searchRevealGeneration = 0
+let cancelPendingSearchReveal: (() => void) | null = null
+
+const releaseInterfaceAppearanceRoot = props.appearanceRoot ? registerInterfaceAppearanceRoot(props.appearanceRoot) : () => {}
+
+const navigation = navigationItems
+function reloadLearningPage(tab: string): void {
+  if (props.locationRouting !== 'internal') {
+    const url = new URL(window.location.href)
+    url.searchParams.set('learningTab', tab)
+    window.history.replaceState(window.history.state, '', url)
+  }
+  window.location.reload()
+}
+// getter 在旧 KeepAlive VNode 中仍读取当前导航，异步面板迟到挂载时不会使用过期的布尔快照。
+function isLearningVisible(): boolean {return activeSection.value === 'settings-vocabulary'}
+const contentComponentProps = computed(() => activeSection.value === 'settings-vocabulary'
+  ? {onNavigate: selectSection, onReload: reloadLearningPage, isVisible: isLearningVisible, initialTab: new URLSearchParams(window.location.search).get('learningTab') || 'saved'}
+  : {
+      activeSection: activeSection.value,
+      activePanel: activePanels.value.length ? activePanel.value : undefined,
+      appearanceRoot: props.appearanceRoot,
+      queryRoot: props.queryRoot,
+      settingsHashPrefix: props.settingsHashPrefix,
+      onNavigateSection: selectSection,
+    })
+const localizedNavigationGroups = computed(() => navigationGroups.map((group) => ({
+  ...group,
+  label: translateLegacy(group.label),
+  items: group.items.map((item) => ({
+    ...item,
+    ...(item.id === 'settings-about' ? {
+      label: t('lineGloss.center'), description: t('lineGloss.guide'), heading: t('options.aboutTitle'),
+      summary: t('lineGloss.guide'), kicker: t('lineGloss.guide'), title: t('lineGloss.center'),
+      detail: t('lineGloss.gitTip'), searchDescription: [t('lineGloss.guide'), t('lineGloss.git'), t('options.aboutTitle')].join(' '),
+    } : {
+    label: translateLegacy(item.label),
+    description: translateLegacy(item.description),
+    heading: translateLegacy(item.heading).replace('FluentRead', t('common.brand')),
+    summary: translateLegacy(item.summary),
+    kicker: translateLegacy(item.kicker),
+    title: translateLegacy(item.title),
+    detail: translateLegacy(item.detail),
+    searchDescription: item.id === 'settings-interface'
+      ? `${translateLegacy(item.searchDescription)} ${t('settings.interface.font.label')} Inter Noto Sans SC Roboto Source Sans 3 IBM Plex Sans Manrope Nunito Sans LXGW WenKai Noto Serif SC`
+      : translateLegacy(item.searchDescription),
+    }),
+  })),
+})))
+const localizedNavigationItems = computed(() => localizedNavigationGroups.value.flatMap((group) => group.items))
+const localizedSearchTargets = computed(() => settingsSearchTargets.filter(isAvailableSettingsEntry).map((target) => ({
+  ...target,
+  label: target.id === 'information-highlight' ? t('informationHighlight.title') : translateLegacy(target.label),
+  description: translateLegacy(target.description),
+  searchTerms: `${target.label} ${target.searchTerms}`,
+})))
+const activeItem = computed(() => localizedNavigationItems.value.find((item) => item.id === resolveNavigationItem(activeSection.value).id)
+  || localizedNavigationItems.value[0])
+const unsubscribeInterfaceConfig = subscribeConfig((nextConfig) => {
+  if (disposed) return
+  syncInterfaceTheme(nextConfig.theme)
+  applyInterfaceFont(nextConfig.interfaceFont, props.appearanceRoot)
+})
+
+void configReady
+  .then(() => {
+    if (disposed) return
+    syncInterfaceTheme(runtimeConfig.theme)
+    applyInterfaceFont(runtimeConfig.interfaceFont, props.appearanceRoot)
+  })
+  .catch(() => {
+    if (disposed) return
+    syncInterfaceTheme('auto')
+    applyInterfaceFont('system', props.appearanceRoot)
+  })
+
+type SearchResult = {id: string; sectionId: string; targetId?: string; panelId?: string; label: string; searchDescription: string}
+const filteredResults = computed<SearchResult[]>(() => {
+  const searchQuery = query.value
+  const keyword = searchQuery ? searchQuery.toLocaleLowerCase() : ''
+  const languageSearch = isUiLanguageSearch(searchQuery)
+  const results: SearchResult[] = [
+    ...Object.entries(settingsPagePanels).flatMap(([sectionId, panels]) => panels
+      .filter(panel => isAvailableSettingsEntry(panel) && searchQuery && `${t(panel.labelKey)} ${panel.searchTerms}`.toLocaleLowerCase().includes(keyword))
+      .map(panel => ({id: `${sectionId}/${panel.id}`, sectionId, panelId: panel.id, label: t(panel.labelKey), searchDescription: localizedNavigationItems.value.find(item => item.id === sectionId)?.label ?? ''}))),
+    ...filterSettingsSearchTargets(searchQuery, localizedSearchTargets.value).map(target => ({
+      id: target.id,
+      sectionId: target.sectionId,
+      targetId: target.targetId,
+      label: target.label,
+      searchDescription: target.description,
+    })),
+    ...filterNavigationItems(searchQuery, localizedNavigationItems.value).map(item => ({
+      id: item.id,
+      sectionId: item.id,
+      label: item.id === 'settings-general' && languageSearch
+        ? `${t('language.selectorLabel')} / Language`
+        : item.label,
+      searchDescription: item.id === 'settings-general' && languageSearch
+        ? t('language.settingsDescription')
+        : item.description,
+    })),
+  ]
+  if (languageSearch) {
+    const languageIndex = results.findIndex(result => result.id === 'settings-general')
+    if (languageIndex > 0) results.unshift(...results.splice(languageIndex, 1))
+  }
+  return results
+})
+
+function selectSection(requestedId: string, panelOrTargetId?: string) {
+  if (disposed) return
+  const id = resolveRequestedSection(requestedId)
+  if (requestedId === 'settings-model-usage') panelOrTargetId = 'usage'
+  if (requestedId === 'settings-area-translation') panelOrTargetId = 'area'
+  if (!navigation.some((item) => item.id === id)) return
+  sectionNavigationElement.value?.cancelPendingAnchor()
+  searchRevealGeneration += 1
+  cancelPendingSearchReveal?.()
+  selectedPanels.value[id] = resolveSettingsPanel(id, panelOrTargetId)
+  expandedGroups.value = new Set([...expandedGroups.value, navigationGroups.findIndex(group => group.items.some(item => item.id === id))])
+  activeSection.value = id
+  query.value = ''
+  if (props.locationRouting !== 'internal') {
+    const nextHash = hashForSection(id === 'settings-translation-stats' && selectedPanels.value[id] === 'usage' ? 'settings-model-usage' : id)
+    if (window.location.hash !== nextHash) {
+      history.replaceState(null, '', nextHash)
+    }
+  }
+  // 分区 DOM 更新后归零真正的内容滚动区，避免切换菜单仍停留在上个长表单的底部。
+  const generation = searchRevealGeneration
+  void nextTick(() => {
+    if (!disposed && generation === searchRevealGeneration) settingsContentElement.value?.scrollTo({ top: 0, left: 0, behavior: 'instant' })
+  })
+  if (panelOrTargetId && !SETTINGS_TABBED_SECTION_IDS.has(id)) {
+    void revealSettingsTarget({id, sectionId: id, targetId: settingsPagePanels[id]?.some(panel => panel.id === panelOrTargetId) ? undefined : panelOrTargetId, panelId: selectedPanels.value[id], label: '', searchDescription: ''})
+  }
+}
+
+// 同页定位保留懒加载：目标挂载后滚动，用户开始操作即停止定位。
+async function revealSettingsTarget(result: SearchResult) {
+  if (result.targetId || result.panelId) {
+    const generation = searchRevealGeneration
+    await nextTick()
+    if (disposed || generation !== searchRevealGeneration) return
+    const content = settingsContentElement.value
+    if (!content) return
+    let timeoutId: number | undefined
+    const stop = () => {
+      observer.disconnect()
+      sizeObserver.disconnect()
+      if (timeoutId !== undefined) window.clearTimeout(timeoutId)
+      for (const event of ['wheel', 'touchstart', 'pointerdown', 'keydown']) {
+        content.removeEventListener(event, stop, true)
+      }
+      if (cancelPendingSearchReveal === stop) cancelPendingSearchReveal = null
+    }
+    const revealTarget = () => {
+      if (disposed || generation !== searchRevealGeneration || query.value || activeSection.value !== result.sectionId) {
+        stop()
+        return
+      }
+      const selector = result.targetId ? `#${result.targetId}` : `[data-settings-panel="${result.panelId}"]`
+      // 连续表单可能由多个同级 section 组成，目标不一定是首个 section 的后代。
+      const target = Array.from(content.querySelectorAll<HTMLElement>(selector)).find(element => element.getClientRects().length)
+      if (!target?.getClientRects().length) return
+      if (target.tagName === 'DETAILS' && !target.hasAttribute('open')) target.setAttribute('open', '')
+      const targetRect = target.getBoundingClientRect()
+      const contentTop = content.getBoundingClientRect().top
+      const centerOffset = result.targetId && !target.matches('.settings-section, .settings-page-panel') && targetRect.height < content.clientHeight
+        ? (content.clientHeight - targetRect.height) / 2
+        : 0
+      content.scrollTo({
+        top: Math.max(0, content.scrollTop + targetRect.top - contentTop - centerOffset),
+        behavior: 'instant',
+      })
+      if (result.panelId) sectionNavigationElement.value?.highlightAnchor(result.panelId)
+      target.querySelector<HTMLElement>('[role="switch"]')?.focus({preventScroll: true})
+    }
+    const observer = new MutationObserver(revealTarget)
+    const sizeObserver = new ResizeObserver(revealTarget)
+    observer.observe(content, {subtree: true, childList: true, attributes: true, attributeFilter: ['style']})
+    sizeObserver.observe(content.firstElementChild ?? content)
+    for (const event of ['wheel', 'touchstart', 'pointerdown', 'keydown']) {
+      content.addEventListener(event, stop, {capture: true, passive: true})
+    }
+    cancelPendingSearchReveal = stop
+    timeoutId = window.setTimeout(stop, 3000)
+    revealTarget()
+  }
+}
+
+async function selectResult(result: SearchResult) {
+  const revealLanguage = result.id === 'settings-general' && isUiLanguageSearch(query.value)
+  selectSection(result.sectionId, result.targetId || result.panelId)
+  const generation = searchRevealGeneration
+  if (revealLanguage) {
+    await nextTick()
+    if (disposed || generation !== searchRevealGeneration) return
+    const control = (props.queryRoot || document).querySelector<HTMLElement>('[data-testid="ui-language-select"] input')
+    control?.scrollIntoView({block: 'center'})
+    control?.focus()
+  }
+}
+
+async function revealActiveNavigation() {
+  const section = activeSection.value
+  await nextTick()
+  if (disposed || section !== activeSection.value) return
+  navigationElement.value
+    ?.querySelector<HTMLElement>(`button[data-section="${activeSection.value}"]`)
+    ?.scrollIntoView({
+      block: 'nearest',
+      inline: mobileNavigationMedia.matches ? 'center' : 'nearest',
+    })
+}
+
+watch(activeSection, () => {
+  void revealActiveNavigation()
+})
+
+function handleMobileNavigationChange() {
+  void revealActiveNavigation()
+}
+
+function syncSectionFromHash() {
+  const requested = sectionFromHash(window.location.hash)
+  const section = resolveRequestedSection(requested)
+  const targetId = new URLSearchParams(window.location.search).get('target')
+  // 优先具体设置，再接受当前分区已登记且可用的分类；URL 永远不能成为任意 CSS 或跨分区目标。
+  const target = localizedSearchTargets.value.find(item => item.sectionId === section && item.targetId === targetId)
+  const panel = settingsPagePanels[section]?.find(item => item.id === targetId && isAvailableSettingsEntry(item))
+  selectSection(requested, target?.targetId ?? panel?.id)
+}
+
+onMounted(() => {
+  if (props.locationRouting !== 'internal') {
+    syncSectionFromHash()
+    window.addEventListener('hashchange', syncSectionFromHash)
+  }
+  mobileNavigationMedia.addEventListener('change', handleMobileNavigationChange)
+  systemThemeMedia.addEventListener('change', handleSystemThemeChange)
+  void revealActiveNavigation()
+})
+
+onBeforeUnmount(() => {
+  disposed = true
+  searchRevealGeneration += 1
+  releaseInterfaceAppearanceRoot()
+  cancelPendingSearchReveal?.()
+  unsubscribeInterfaceConfig()
+  window.removeEventListener('hashchange', syncSectionFromHash)
+  mobileNavigationMedia.removeEventListener('change', handleMobileNavigationChange)
+  systemThemeMedia.removeEventListener('change', handleSystemThemeChange)
+})
+</script>

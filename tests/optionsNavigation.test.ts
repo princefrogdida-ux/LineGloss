@@ -64,7 +64,7 @@ describe('options navigation view-model', () => {
       '翻译统计',
       '高级与隐私',
       '备份与恢复',
-      '关于流畅阅读',
+      '特色功能',
     ])
     expect(resolveNavigationItem('settings-translation')).toMatchObject({
       group: '翻译与交互',

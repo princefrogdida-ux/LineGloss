@@ -208,9 +208,9 @@ export const navigationGroups = [
         searchDescription: '备份、恢复、云同步、WebDAV、Google Drive、最近修改、自动设置快照、六小时、差异、迁移、单词本、模型用量、导出与导入',
       },
       {
-        id: 'settings-about', icon: 'i', label: '关于流畅阅读', description: '版本与项目', group: '系统与数据',
-        heading: '关于流畅阅读', summary: '查看插件版本、项目主页和反馈渠道',
-        kicker: '关于项目', title: '关于流畅阅读', detail: brandTaglines['zh-CN'],
+        id: 'settings-about', icon: 'i', label: '特色功能', description: '版本与项目', group: '系统与数据',
+        heading: '特色功能', summary: '查看插件版本、项目主页和反馈渠道',
+        kicker: '关于项目', title: '特色功能', detail: brandTaglines['zh-CN'],
         searchDescription: '版本、开源项目、使用文档与问题反馈',
       },
     ],

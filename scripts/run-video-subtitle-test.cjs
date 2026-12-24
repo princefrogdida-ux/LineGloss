@@ -317,7 +317,7 @@ async function main() {
       betaMarkers: [...document.querySelectorAll('#fluent-read-video-subtitle-menu *')]
         .filter((node) => /beta|测试版/iu.test(node.textContent || '')).length,
     }));
-    if (playerMenuState.modeCount !== 4 || JSON.stringify(playerMenuState.modes) !== JSON.stringify(['bilingual', 'translation-only', 'original-only', 'off']) || !playerMenuState.downloadPresent || !playerMenuState.bilingualSelected || playerMenuState.service !== '微软翻译' || playerMenuState.brand !== '流畅阅读' || playerMenuState.betaMarkers !== 0) {
+    if (playerMenuState.modeCount !== 4 || JSON.stringify(playerMenuState.modes) !== JSON.stringify(['bilingual', 'translation-only', 'original-only', 'off']) || !playerMenuState.downloadPresent || !playerMenuState.bilingualSelected || playerMenuState.service !== '微软翻译' || playerMenuState.brand !== '行间译' || playerMenuState.betaMarkers !== 0) {
       throw new Error(`播放器字幕翻译菜单校验失败：${JSON.stringify(playerMenuState)}`);
     }
     await page.screenshot({ path: path.join(artifactsDir, 'youtube-video-subtitle-menu.png'), fullPage: false });

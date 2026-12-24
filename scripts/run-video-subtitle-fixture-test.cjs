@@ -700,7 +700,7 @@ async function main() {
       rect: document.querySelector('#fluent-read-video-subtitle-menu')?.getBoundingClientRect().toJSON() || null,
       viewport: {width: innerWidth, height: innerHeight},
     }));
-    if (menu.brand !== '流畅阅读' || menu.betaMarkers !== 0 || menu.service !== '微软翻译' || !menu.bilingual
+    if (menu.brand !== '行间译' || menu.betaMarkers !== 0 || menu.service !== '微软翻译' || !menu.bilingual
       || menu.offChecked !== 'false' || !menu.playerButtonActive || menu.legacySwitches !== 0
       || JSON.stringify(menu.modeLabels) !== JSON.stringify(['双语', '译文', '原文', '关闭'])
       || menu.originalDownloadLabel !== '原文' || menu.translatedDownloadLabel !== '译文'

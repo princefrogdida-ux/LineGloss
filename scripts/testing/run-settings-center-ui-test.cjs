@@ -84,7 +84,7 @@ const expectedNavigation = [
   ['settings-translation-stats', '翻译统计'],
   ['settings-advanced', '高级与隐私'],
   ['settings-data', '备份与恢复'],
-  ['settings-about', '关于流畅阅读'],
+  ['settings-about', '特色功能'],
 ];
 const expectedNavigationGroups = [
   ['基础配置', ['settings-general', 'settings-services', 'settings-interface']],
@@ -2928,7 +2928,7 @@ async function main() {
     await page.getByRole('button', {name: '清除统计', exact: true}).click();
     const resetDialog = page.getByRole('alertdialog', {name: '清除本机模型用量？'});
     await resetDialog.waitFor({state: 'visible', timeout});
-    if (!await resetDialog.getByText(/不会删除 API Key、翻译设置、流畅阅读 译文缓存或配置历史/).isVisible()) {
+    if (!await resetDialog.getByText(/不会删除 API Key、翻译设置、行间译 译文缓存或配置历史/).isVisible()) {
       throw new Error('模型用量重置没有明确隔离其他本地数据');
     }
     const resetCancelButton = resetDialog.getByRole('button', {name: '取消', exact: true});
@@ -3661,7 +3661,7 @@ async function main() {
     });
     const localDataImportDialog = page.getByTestId('local-data-import-dialog');
     await localDataImportDialog.waitFor({state: 'visible', timeout});
-    await localDataImportDialog.getByText('流畅阅读 备份', {exact: true}).waitFor({state: 'visible', timeout});
+    await localDataImportDialog.getByText('行间译 备份', {exact: true}).waitFor({state: 'visible', timeout});
     await localDataImportDialog.getByText(importFileName, {exact: true}).waitFor({state: 'visible', timeout});
     for (const sectionLabel of ['设置与凭据', '单词本', '模型用量']) {
       await localDataImportDialog.getByText(sectionLabel, {exact: true}).first().waitFor({state: 'visible', timeout});

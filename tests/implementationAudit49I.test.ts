@@ -1317,6 +1317,7 @@ it('video subtitle public CLI accepts all four actual client menu modes and pass
     expect(result.events.find(event=>event.kind==='public-video-assignment-wait')).toMatchObject({selector:'[data-feature-service="video"]',summary:'微软翻译'});
     expect(result.events.find(event=>event.kind==='actual-popup-assignment-consumed')).toMatchObject({present:true,summary:'微软翻译',betaMarkers:0,obsoleteVideoCard:false});
     const menu=result.events.find(event=>event.kind==='actual-client-menu-consumed')!;
+    expect(menu.brand).toBe('行间译');
     expect(menu.modeCount).toBe(4);expect(menu.bilingualSelected).toBe(true);expect(menu.downloadPresent).toBe(true);
     const wait=result.events.filter(event=>event.kind==='public-wait-function-port').at(-1)!;
     expect(wait.result).toBe(false);expect(wait.value).toBeNull();expect(wait.options).toEqual({timeout:45000});

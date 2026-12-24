@@ -5,6 +5,7 @@
 ## 2026-12-24 1.0.1 稳定性修复
 
 - [发布验证](https://github.com/princefrogdida-ux/LineGloss/actions/runs/51322108135) 与[定时验证](https://github.com/princefrogdida-ux/LineGloss/actions/runs/51465930656) 均有 32 项失败。16 个文件在 Windows 复现 31 项，另一个用例因路径分隔符差异把字典当作使用证据。现将源码路径规范化为正斜杠再排除字典。
+- [首次候选验证](https://github.com/princefrogdida-ux/LineGloss/actions/runs/51549801302) 发现字幕实际菜单已经使用新品牌，但旧 CLI 仍要求旧品牌。同步修正实站、离线字幕验收脚本与设置中心检查，单独断言菜单品牌和原有四种字幕模式。
 - 旧 UI 本地化入口只把独立的品牌键映射到 `common.brand`。清除两条已无来源的校正文案。保留含旧名称的用户文本、实际服务标识和诊断前缀。回归覆盖图片控件、弹窗、悬浮球、字幕、用户脚本与语言切换。
 - [站点目录](../../src/core/site-adaptation/catalog/established.json) 保留时间线区域的徽标保护，去掉重复选择器。[交互控件测试](../../tests/translationControlOwnership.test.ts) 分别验证正文和全部节点范围下，GitHub 保护按钮但允许正文翻译，关闭适配后继续验证通用按钮的唯一翻译归属。
 - PDF 字体与用户脚本五个语言文件的 SHA-256 来自上游固定版本的原始字节。复核方式为从上游仓库读取 [字体测试](../../tests/pdfReadingFontDownload.test.ts) 和[语言测试](../../tests/userscriptViteConfig.test.ts) 中指定提交与路径的 Git blob，再与本地文件逐字节比较。固定提交、路径、内容摘要均需一致，测试可脱离旧历史运行。

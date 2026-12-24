@@ -120,18 +120,18 @@ function bindScopes(ast, rootScope, scopes, declarations) {
 export function collectUiMessageReferences(root) {
     const references = [], dynamic = [];
     function scan(file) {
-        const relative = path.relative(root, file), source = fs.readFileSync(file, 'utf8');
+        const relative = path.relative(root, file).split(path.sep).join('/'), source = fs.readFileSync(file, 'utf8');
         const descriptor = file.endsWith('.vue') ? parse(source, {filename: file}).descriptor : undefined;
         const scripts = descriptor ? [descriptor.script, descriptor.scriptSetup].filter(Boolean).map(block => block.content) : [source];
         const rootScope = scope(undefined, true), scopes = new WeakMap(), declarations = new WeakMap();
         const asts = scripts.map(script => ts.createSourceFile(file + '.ts', script, ts.ScriptTarget.Latest, true));
-        asts.forEach(ast => bindScopes(ast, rootScope, scopes, declarations));
+        const imports = [];
         for (const ast of asts) for (const item of ast.statements) {
             if (!ts.isImportDeclaration(item) || !ts.isStringLiteral(item.moduleSpecifier) || item.importClause?.isTypeOnly) continue;
             const specifier = item.moduleSpecifier.text;
             const resolved = specifier.startsWith('@/') ? path.resolve(root, specifier.slice(2))
                 : specifier.startsWith('.') ? path.resolve(path.dirname(file), specifier) : '';
-            const module = resolved.replace(/(?:\/index)?\.ts$|\/index$/u, '');
+            const module = resolved.replace(/(?:[\\/]index)?\.ts$|[\\/]index$/u, '');
             const core = module === path.join(root, 'src/core/i18n');
             const ui = module === path.join(root, 'src/ui/i18n');
             const bindings = item.importClause?.namedBindings;
@@ -139,10 +139,18 @@ export function collectUiMessageReferences(root) {
             for (const imported of bindings.elements) {
                 if (imported.isTypeOnly) continue;
                 const name = imported.propertyName?.text ?? imported.name.text;
-                const binding = declarations.get(item).get(imported.name.text);
-                if (core && name === 'translate') binding.paramsIndex = 2;
-                if (ui && name === 'useUiI18n') binding.factory = true;
+                if ((core && name === 'translate') || (ui && name === 'useUiI18n')) {
+                    imports.push({item, local: imported.name.text, core});
+                }
             }
+        }
+        // 未导入翻译入口时，脚本与模板都不可能有受审计绑定。保留语法树识别，避免误判别名或转义。
+        if (!imports.length) return;
+        asts.forEach(ast => bindScopes(ast, rootScope, scopes, declarations));
+        for (const {item, local, core} of imports) {
+            const binding = declarations.get(item).get(local);
+            if (core) binding.paramsIndex = 2;
+            else binding.factory = true;
         }
         function bind(node) {
             const initializer = ts.isVariableDeclaration(node) && unwrap(node.initializer);

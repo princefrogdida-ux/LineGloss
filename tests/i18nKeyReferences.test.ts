@@ -56,6 +56,32 @@ describe('稳定 i18n key 的生产调用契约', () => {
         } finally {rmSync(root, {recursive: true, force: true});}
     });
 
+    it('相对 index.ts 与别名导入在不同平台产生相同的引用路径，纯类型导入不创建调用绑定', () => {
+        const root = mkdtempSync(join(tmpdir(), 'linegloss-i18n-path-'));
+        const dir = join(root, 'src', 'nested');
+        mkdirSync(dir, {recursive: true});
+        try {
+            writeFileSync(join(dir, 'Example.ts'), `
+                import {translate as text} from '../core/i18n/index.ts';
+                import {useUiI18n as useLanguage} from '@/src/ui/i18n/index';
+                const {t} = useLanguage();
+                text('relative.key', 'zh-CN');
+                t('alias.key');
+            `);
+            writeFileSync(join(dir, 'Types.ts'), `
+                import type {translate} from '@/src/core/i18n';
+                function text(key: string) {return key;}
+                text('ignored.key');
+            `);
+            const audit = collectUiMessageReferences(root);
+            expect(audit.references.map(({file, keys}) => [file, ...keys])).toEqual([
+                ['src/nested/Example.ts', 'relative.key'],
+                ['src/nested/Example.ts', 'alias.key'],
+            ]);
+            expect(audit.dynamic).toEqual([]);
+        } finally {rmSync(root, {recursive: true, force: true});}
+    });
+
     it('动态参数对象交由运行态测试，继承字段不能冒充合法资源', () => {
         expect(auditUiMessageReferences([
             {file: 'fixture', location: 'script', keys: ['known'], params: undefined},

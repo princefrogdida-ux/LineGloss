@@ -6,6 +6,8 @@
 
 - [发布验证](https://github.com/princefrogdida-ux/LineGloss/actions/runs/51322108135) 与[定时验证](https://github.com/princefrogdida-ux/LineGloss/actions/runs/51465930656) 均有 32 项失败。16 个文件在 Windows 复现 31 项，另一个用例因路径分隔符差异把字典当作使用证据。现将源码路径规范化为正斜杠再排除字典。
 - [首次候选验证](https://github.com/princefrogdida-ux/LineGloss/actions/runs/51549801302) 发现字幕实际菜单已经使用新品牌，但旧 CLI 仍要求旧品牌。同步修正实站、离线字幕验收脚本与设置中心检查，单独断言菜单品牌和原有四种字幕模式。
+- [第二次候选验证](https://github.com/princefrogdida-ux/LineGloss/actions/runs/51551250128) 找到设置中心测试脚本的上层断言，现同步检查译文缓存提示和备份名称。语言审计在 Windows 统一输出路径并识别两种路径分隔符的 index 模块。只有确认未导入受审计入口，才省去绑定分析。在同一份源码上，优化前后 2,521 条静态引用、196 条动态调用及参数逐项一致。保留 30 秒限制。
+- 两轮 Windows 临时无头 Chrome 验证分别覆盖公开 Trending 和本地 PR 样例。候选 `4cb3d5a` 的安装包在两次翻译后均恢复到 0 条译文。控件保持可点击，图片翻译标题通过简中、英文及切回简中的检查。未使用日常配置，未验证副屏放置、Edge 和 Firefox 实机加载。公开 PR 的侧栏 404 在无扩展对照中也能复现。使用本地 PDF 样本复验 6 个文件，374 例通过。
 - 旧 UI 本地化入口只把独立的品牌键映射到 `common.brand`。清除两条已无来源的校正文案。保留含旧名称的用户文本、实际服务标识和诊断前缀。回归覆盖图片控件、弹窗、悬浮球、字幕、用户脚本与语言切换。
 - [站点目录](../../src/core/site-adaptation/catalog/established.json) 保留时间线区域的徽标保护，去掉重复选择器。[交互控件测试](../../tests/translationControlOwnership.test.ts) 分别验证正文和全部节点范围下，GitHub 保护按钮但允许正文翻译，关闭适配后继续验证通用按钮的唯一翻译归属。
 - PDF 字体与用户脚本五个语言文件的 SHA-256 来自上游固定版本的原始字节。复核方式为从上游仓库读取 [字体测试](../../tests/pdfReadingFontDownload.test.ts) 和[语言测试](../../tests/userscriptViteConfig.test.ts) 中指定提交与路径的 Git blob，再与本地文件逐字节比较。固定提交、路径、内容摘要均需一致，测试可脱离旧历史运行。

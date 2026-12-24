@@ -44,7 +44,7 @@ const i18nPort = {useUiI18n: () => ({
     translateLegacy: (value: string) => translateLegacyText(value, locale.value),
 })};
 // Vendor ports expose the same public model events through native DOM controls.
-// The target SFC and FluentRead's UiSelect/SegmentedControl still own all config writes.
+// The target SFC and LineGloss's UiSelect/SegmentedControl still own all config writes.
 const ElSelect = Vue.defineComponent({inheritAttrs: false, props: ['modelValue', 'disabled'], emits: ['update:modelValue', 'change'],
     setup: (props, {attrs, slots, emit, expose}) => {
         expose({focus: () => {}, blur: () => {}});
@@ -164,7 +164,7 @@ describe('视频字幕外观设置实际客户端模板', () => {
         await click(originalFirst);
         expect(props.config.videoSubtitleAppearance.bilingualOrder).toBe('original-first');
         expect(control<HTMLElement>(previewSelector).style.getPropertyValue('--fluent-read-video-subtitle-translation-order')).toBe('3');
-        await check('[role="switch"][aria-label="显示 流畅阅读 视频字幕"]', false);
+        await check('[role="switch"][aria-label="显示 行间译 视频字幕"]', false);
         expect([...control(order).querySelectorAll<HTMLButtonElement>('button')].every(button => button.disabled)).toBe(true);
     });
 
@@ -362,12 +362,12 @@ describe('视频字幕外观设置实际客户端模板', () => {
         await click('[aria-label="视频字幕显示模式"] [data-option-index="2"]');
         expect(control(readingPreviewSelector).textContent).toBe('kyō wa ii tenki desu ne.');
         expect(control(previewSelector).querySelector('b')).toBeNull();
-        await check('[role="switch"][aria-label="显示 流畅阅读 视频字幕"]', false);
+        await check('[role="switch"][aria-label="显示 行间译 视频字幕"]', false);
         expect(root.querySelector(readingPreviewSelector)).toBeNull();
         expect(control<HTMLInputElement>(readingSelector).disabled).toBe(true);
         await check(readingSelector, false);
         expect(props.config.videoSubtitleAppearance.readingAnnotation).toBe(true);
-        await check('[role="switch"][aria-label="显示 流畅阅读 视频字幕"]', true);
+        await check('[role="switch"][aria-label="显示 行间译 视频字幕"]', true);
         expect(control(readingPreviewSelector).textContent).toBe('kyō wa ii tenki desu ne.');
         props.config.videoTranslationEnabled = false; await settle();
         expect(control<HTMLInputElement>(readingSelector).disabled).toBe(true);
@@ -415,11 +415,11 @@ describe('视频字幕外观设置实际客户端模板', () => {
         expect([...control(previewSelector).children].map(line => line.tagName)).toEqual(['B', 'SPAN', 'SMALL']);
         expect(root.querySelector(showOriginal)).toBeNull();
         await click('[aria-label="视频字幕显示模式"] [data-option-index="1"]');
-        await check('[role="switch"][aria-label="显示 流畅阅读 视频字幕"]', false);
+        await check('[role="switch"][aria-label="显示 行间译 视频字幕"]', false);
         expect(control<HTMLButtonElement>(showOriginal).disabled).toBe(true);
         await click(showOriginal);
         expect(props.config.videoSubtitleDisplayMode).toBe('translation-only');
-        await check('[role="switch"][aria-label="显示 流畅阅读 视频字幕"]', true);
+        await check('[role="switch"][aria-label="显示 行间译 视频字幕"]', true);
         await check(readingSelector, false);
         expect(root.querySelector(showOriginal)).toBeNull();
     });
@@ -464,13 +464,13 @@ describe('视频字幕外观设置实际客户端模板', () => {
         await check('[data-video-subtitle-karaoke]', true);
         expect(props.config.videoSubtitleAppearance.karaoke).toBe(true);
         expect(control(previewSelector).querySelector('b')?.classList.contains('subtitle-preview-karaoke')).toBe(true);
-        await check('[role="switch"][aria-label="显示 流畅阅读 视频字幕"]', false);
+        await check('[role="switch"][aria-label="显示 行间译 视频字幕"]', false);
         expect(props.config.videoSubtitleVisible).toBe(false);
         expect(root.querySelector(previewSelector)).toBeNull();
         expect(control('.subtitle-preview-hidden').textContent).toBe('字幕已隐藏');
         expect(control<HTMLInputElement>('[data-video-subtitle-karaoke]').disabled).toBe(true);
         expect([...root.querySelectorAll<HTMLButtonElement>('[aria-label="视频字幕显示模式"] button')].every(button => button.disabled)).toBe(true);
-        await check('[role="switch"][aria-label="显示 流畅阅读 视频字幕"]', true);
+        await check('[role="switch"][aria-label="显示 行间译 视频字幕"]', true);
         expect(control(previewSelector).querySelector('b')?.classList.contains('subtitle-preview-karaoke')).toBe(true);
     });
 

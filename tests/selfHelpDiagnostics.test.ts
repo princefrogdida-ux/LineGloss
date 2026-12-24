@@ -95,7 +95,7 @@ describe('self help diagnosis', () => {
       expect(diagnoseFailure(error)).toEqual(expected);
     }
     expect(expected.actions).toEqual(['dismiss']);
-    expect(getDiagnosticText(expected).detail).toBe('请重新打开需要翻译的网页，再打开流畅阅读。');
+    expect(getDiagnosticText(expected).detail).toBe('请重新打开需要翻译的网页，再打开行间译。');
     expect(normalizeDiagnostic({...expected, actions: ['refresh'], message: 'private'})).toEqual(expected);
     expect(buildDiagnosticReport({diagnostic: expected, feature: 'popup'})).toEqual({schemaVersion: 1, diagnostic: {code: 'source-closed'}, feature: 'popup'});
     for (const message of ['temporary tabs lookup failure', 'No tab with id: private text', 'Provider says No active tab', 'No tab with id: 7. https://private.example']) {

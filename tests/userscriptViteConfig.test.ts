@@ -5,7 +5,6 @@ import fs, {readFileSync, readdirSync, realpathSync, mkdirSync, mkdtempSync, rmS
 import {createRequire} from 'node:module';
 import {tmpdir} from 'node:os';
 import {createHash, createHmac, createCipheriv} from 'node:crypto';
-import {execFileSync} from 'node:child_process';
 import {EventEmitter} from 'node:events';
 import {resolve} from 'node:path';
 import {normalizePath} from 'vite';
@@ -1055,10 +1054,18 @@ describe('userscript browser shim injection', () => {
         const bundles = JSON.parse(defines.__FLUENTREAD_USERSCRIPT_REMOTE_LANGUAGES__) as Record<string, string>;
         expect(commit).toBe('f804e1b39dbd3313c8bdae9738ebd69a51ad2074');
         expect(bundles).toEqual(pinnedLanguageFiles);
+        // 上游固定提交中对应文件的完整 SHA-256，包含原始换行。无需在独立仓库保留上游对象。
+        const sha256: Record<string, string> = {
+            'ja-JP.b81984c57e32c317.json': 'ab81c3b90750742688f5c91d34aa77652008f45ccc4161828845b655f9149c01',
+            'ko-KR.f9dd4e317a3ccbac.json': '381db6c6544fe74c0c1952b4d9f1e9873ce1879ce05e9e0266e19f98db5f68ea',
+            'fr-FR.fcc79905550b3705.json': '640eff3c0704105411dd30ca53312a9c883c36c0f100b7b27898fe0e79d3b86d',
+            'ru-RU.83347fe7c1e5f5da.json': 'cc7b800185ced353b90bbe898010b12202ae282e74d2ffcad832ab94de8e8dc6',
+            'es-ES.ccf366fbe218633c.json': '906fcc16e553412e29e2f8b5c1aa6f777e24a27b1dd31d290ba7dc026840d5ae',
+        };
+        expect(Object.keys(sha256).sort()).toEqual(Object.values(bundles).sort());
         for (const file of Object.values(bundles)) {
-            const path = `userscript/languages/${file}`;
-            const committed = execFileSync('git', ['show', `${commit}:${path}`], {cwd: process.cwd(), encoding: 'utf8'});
-            expect(committed).toBe(readFileSync(resolve(process.cwd(), path), 'utf8'));
+            const bytes = readFileSync(resolve(process.cwd(), 'userscript/languages', file));
+            expect(createHash('sha256').update(bytes).digest('hex'), file).toBe(sha256[file]);
         }
     });
     it('keeps normal Chinese catalog compression synchronous and does not invoke standalone compression',()=>{

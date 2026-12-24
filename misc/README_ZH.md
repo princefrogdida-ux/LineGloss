@@ -2,13 +2,13 @@
 
 原文与译文，逐行相伴。
 
-[English / 仓库首页](../README.md) · [下载 v1.0.0](https://github.com/princefrogdida-ux/LineGloss/releases/tag/v1.0.0) · [隐私说明](../docs/guide/privacy.md)
+[English / 仓库首页](../README.md) · [下载 v1.0.1](https://github.com/princefrogdida-ux/LineGloss/releases/tag/v1.0.1) · [隐私说明](../docs/guide/privacy.md)
 
 ## 首次安装
 
-- **Chrome 137 及以上版本、近期的 Edge**　下载 [Chrome / Edge 包](https://github.com/princefrogdida-ux/LineGloss/releases/download/v1.0.0/LineGloss-1.0.0-Chrome-Edge.zip)，解压到固定目录。在 `chrome://extensions` 或 `edge://extensions` 打开开发者模式，点击「加载已解压的扩展程序」，选中直接包含 `manifest.json` 的文件夹。加载后保留这个目录。
-- **Firefox**　下载 [Firefox 包](https://github.com/princefrogdida-ux/LineGloss/releases/download/v1.0.0/LineGloss-1.0.0-Firefox.zip) 并解压。打开 `about:debugging#/runtime/this-firefox`，点击「临时载入附加组件」，选择解压目录里的 `manifest.json`。此包未经签名，关闭浏览器后需重新加载。
-- **校验文件**　从发布页下载 [SHA256SUMS.txt](https://github.com/princefrogdida-ux/LineGloss/releases/download/v1.0.0/SHA256SUMS.txt)。Windows 用户可在下载目录打开 PowerShell，执行 `Get-FileHash .\LineGloss-1.0.0-Chrome-Edge.zip -Algorithm SHA256`，核对对应文件的摘要。比较时可忽略字母大小写。
+- **Chrome 137 及以上版本、近期的 Edge**　下载 [Chrome / Edge 包](https://github.com/princefrogdida-ux/LineGloss/releases/download/v1.0.1/LineGloss-1.0.1-Chrome-Edge.zip)，解压到固定目录。在 `chrome://extensions` 或 `edge://extensions` 打开开发者模式，点击「加载已解压的扩展程序」，选中直接包含 `manifest.json` 的文件夹。加载后保留这个目录。
+- **Firefox**　下载 [Firefox 包](https://github.com/princefrogdida-ux/LineGloss/releases/download/v1.0.1/LineGloss-1.0.1-Firefox.zip) 并解压。打开 `about:debugging#/runtime/this-firefox`，点击「临时载入附加组件」，选择解压目录里的 `manifest.json`。此包未经签名，关闭浏览器后需重新加载。
+- **校验文件**　从发布页下载 [SHA256SUMS.txt](https://github.com/princefrogdida-ux/LineGloss/releases/download/v1.0.1/SHA256SUMS.txt)。Windows 用户可在下载目录打开 PowerShell，执行 `Get-FileHash .\LineGloss-1.0.1-Chrome-Edge.zip -Algorithm SHA256`，核对对应文件的摘要。比较时可忽略字母大小写。
 
 如果之前加载过原版或开发版，请先停用旧扩展，或用独立的浏览器配置测试。更新前先备份重要设置。更新已解压版本时，保留原加载路径，换入新版本文件后，在扩展管理页点击「重新加载」，再刷新网页。
 

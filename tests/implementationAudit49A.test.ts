@@ -153,7 +153,7 @@ describe('49A real floating-ball client template', () => {
     const f = mountBall(action);
     const settings = f.container.querySelector('.floating-ball-settings');
     expect(f.main.tagName).toBe('BUTTON');
-    expect(f.main.getAttribute('aria-label')).toContain('流畅阅读');
+    expect(f.main.getAttribute('aria-label')).toContain('行间译');
     expect(f.main.getAttribute('aria-label')).not.toContain('FluentRead');
     expect(f.main.hasAttribute('aria-disabled')).toBe(action === 'none');
     for (const language of ['en-US', 'ja-JP', 'zh-CN'] as const) {

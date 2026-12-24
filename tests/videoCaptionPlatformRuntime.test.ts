@@ -1389,7 +1389,7 @@ describe('平台运行时可靠性、低延迟与跨浏览器增强', () => {
         const button = c.menu().querySelector<HTMLButtonElement>('[aria-haspopup="menu"]')!;
         expect(button.title).not.toContain('（');
         expect(button.title).not.toContain('）');
-        expect(button.title).toMatch(/^FluentRead subtitles · Off · (?:Alt|Option)\+M$/);
+        expect(button.title).toMatch(/^LineGloss subtitles · Off · (?:Alt|Option)\+M$/);
 
         const controller = getActiveVideoSubtitleModeController();
         expect(controller).not.toBeNull();

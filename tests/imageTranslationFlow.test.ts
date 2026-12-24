@@ -1023,12 +1023,12 @@ describe('图片控件界面语言', () => {
         details.hidden = false;
         language = 'ja-JP'; controls.refreshLanguage();
         expect(controls.button.textContent).toBe('元画像');
-        expect(controls.button.title).toBe('FluentRead · 元画像に戻す');
+        expect(controls.button.title).toBe('LineGloss · 元画像に戻す');
         expect(details.textContent).toBe('原文');
         expect(details.hidden).toBe(false);
         language = 'zh-CN'; controls.refreshLanguage();
         expect(controls.button.textContent).toBe('原图');
-        expect(controls.button.title).toBe('流畅阅读 · 恢复原图');
+        expect(controls.button.title).toBe('行间译 · 恢复原图');
         expect(details.textContent).toBe('原文');
         controls.dispose();
     });

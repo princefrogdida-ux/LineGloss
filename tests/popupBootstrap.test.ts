@@ -192,7 +192,7 @@ describe('Options startup lifecycle', () => {
             else if(stage==='font')ports.font.mockRejectedValue(failure);
             else ports.mount.mockImplementation(()=>{throw failure;});
             const add=vi.spyOn(window,'addEventListener'),remove=vi.spyOn(window,'removeEventListener');
-            await startPage();await vi.waitFor(()=>expect(document.querySelector('strong')?.textContent).toBe('暂时无法打开流畅阅读'));
+            await startPage();await vi.waitFor(()=>expect(document.querySelector('strong')?.textContent).toBe('暂时无法打开行间译'));
             const root=document.querySelector('#app')!;
             expect(root.textContent).toContain('已保存的偏好会保留');expect(root.innerHTML).not.toMatch(/SECRET|Bearer|private\.example|token|Error|stack/);
             expect(root.querySelector('[role=status]')).not.toBeNull();expect(root.querySelectorAll('button')).toHaveLength(1);
@@ -205,7 +205,7 @@ describe('Options startup lifecycle', () => {
         it.each(['language','font'] as const)('shows recoverable failure when hydration blocks during %s preparation',async asset=>{
             const gate=deferred();(asset==='language'?ports.ensureBundle:ports.font).mockReturnValue(gate.promise);
             await startPage();await vi.waitFor(()=>expect(ports.font).toHaveBeenCalledOnce());ports.hydration='blocked';gate.resolve();
-            await vi.waitFor(()=>expect(document.querySelector('strong')?.textContent).toBe('暂时无法打开流畅阅读'));
+            await vi.waitFor(()=>expect(document.querySelector('strong')?.textContent).toBe('暂时无法打开行间译'));
             expect(ports.createApp).not.toHaveBeenCalled();expect(document.querySelectorAll('button')).toHaveLength(1);
         });
         it('releases startup feedback on a successful mount without leaving a recovery action',async()=>{
@@ -523,7 +523,7 @@ describe('Popup fresh configuration bootstrap', () => {
         const {mountPopupApp} = await import('../src/app/popup/index');
         await mountPopupApp('#owned');
         const root = dom.document.querySelector('#owned')!;
-        expect(root.textContent).toContain('暂时无法打开流畅阅读'); expect(root.textContent).toContain('偏好会保留');
+        expect(root.textContent).toContain('暂时无法打开行间译'); expect(root.textContent).toContain('偏好会保留');
         expect(root.textContent).not.toMatch(/Popup configuration|Error|stack/);
         expect(root.querySelectorAll('button')).toHaveLength(1); expect(ports.createApp).not.toHaveBeenCalled();
         root.querySelector('button')!.dispatchEvent(new dom.window.Event('click')); expect(reload).toHaveBeenCalledOnce();

@@ -262,14 +262,14 @@ describe('delta UI language packs', () => {
         expect(loadRemoteBase).not.toHaveBeenCalled();
         expect(hasUiLanguageBundle('zh-TW')).toBe(true);
         expect(hasUiLanguageBundle('en-US')).toBe(true);
-        expect(translate('common.brand', 'zh-TW')).toBe('流暢閱讀');
+        expect(translate('common.brand', 'zh-TW')).toBe('行間譯');
         expect(translateLegacyText('查看原网页', 'zh-TW')).toBe('檢視原網頁');
-        expect(translate('common.brand', 'en-US')).toBe('FluentRead');
+        expect(translate('common.brand', 'en-US')).toBe('LineGloss');
 
         await expect(ensure('ja-JP')).resolves.toBe(true);
         expect(loadRemoteBase).toHaveBeenCalledOnce();
         expect(hasUiLanguageBundle('ja-JP')).toBe(true);
-        expect(translate('common.brand', 'ja-JP')).toBe('FluentRead');
+        expect(translate('common.brand', 'ja-JP')).toBe('LineGloss');
         expect(translateLegacyText('查看原网页', 'ja-JP')).not.toBe('查看原网页');
         expect(jaDelta.format).toBe('delta-v1');
     });
@@ -1214,7 +1214,7 @@ describe('deep slim Layer 1 + Layer 2 edge branches and contracts', () => {
         expect(selected).toHaveProperty('paragraphCopy.notice.copiedBilingual');
         expect(selected).toHaveProperty('popup.compact.translate', '翻译');
         expect(selected).toHaveProperty('sidepanel.title', '侧边栏翻译');
-        expect(selected).toHaveProperty('common.brand', '流畅阅读');
+        expect(selected).toHaveProperty('common.brand', '行间译');
 
         // C-style for(;;) / destructuring default 中的 of 除法，以及表达式位置 } 后的除法不得误判为正则
         for (const snippet of [

@@ -2,7 +2,7 @@
   "name": "linegloss",
   "description": "Read web pages in two languages, translate selected text, and choose from multiple translation services.",
   "private": true,
-  "version": "1.0.0",
+  "version": "1.0.1",
   "license": "GPL-3.0",
   "repository": {
     "type": "git",

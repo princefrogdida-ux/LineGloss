@@ -691,7 +691,7 @@ describe('video player menu composition', () => {
     expect(withoutLocalGeneration.querySelector('.fluent-read-video-menu-mode-group')?.textContent).toBe('BothTranslatedOriginalOff');
   });
 
-  it('renders the selected display choice, disables it when FluentRead is globally off and relocalizes keyed labels', () => {
+  it('renders the selected display choice, disables it when LineGloss is globally off and relocalizes keyed labels', () => {
     const {document} = parseHTML('<!doctype html><body></body>');
     vi.stubGlobal('document', document);
     const menu = createVideoPlayerMenu('zh-CN', true);
@@ -699,14 +699,14 @@ describe('video player menu composition', () => {
 
     renderVideoMenuMode(menu, 'translation-only', false, '');
     expect(checked()).toEqual(['translation-only']);
-    renderVideoMenuMode(menu, 'off', true, 'FluentRead 总开关已关闭');
+    renderVideoMenuMode(menu, 'off', true, 'LineGloss 总开关已关闭');
     expect(checked()).toEqual(['off']);
     expect([...menu.querySelectorAll<HTMLButtonElement>('[data-mode]')].every(item => item.disabled)).toBe(true);
-    expect(menu.querySelector<HTMLElement>('.fluent-read-video-menu-mode-group')?.title).toBe('FluentRead 总开关已关闭');
+    expect(menu.querySelector<HTMLElement>('.fluent-read-video-menu-mode-group')?.title).toBe('LineGloss 总开关已关闭');
 
     refreshVideoUiText(menu, 'ja-JP');
     expect(menu.querySelector('[data-mode="off"]')?.textContent).toBe('オフ');
-    expect(menu.querySelector('[data-mode="off"]')?.getAttribute('title')).toContain('FluentRead');
+    expect(menu.querySelector('[data-mode="off"]')?.getAttribute('title')).toContain('LineGloss');
     expect(menu.querySelector('[data-action="download-translated-subtitles"]')?.getAttribute('aria-label')).toBe(
       menu.querySelector('[data-action="download-translated-subtitles"]')?.getAttribute('title'),
     );

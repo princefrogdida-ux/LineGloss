@@ -1,6 +1,5 @@
 import {createHash, webcrypto} from 'node:crypto';
 import {readFileSync} from 'node:fs';
-import {execFileSync} from 'node:child_process';
 import {afterEach, describe, expect, it, vi} from 'vitest';
 import {resetPreferredMirrorOrigins} from '@/src/core/assets/mirrors';
 import {
@@ -50,11 +49,12 @@ describe('PDF reading font data download', () => {
         await Promise.resolve();
     });
     it('pins an immutable source revision containing the maintained supplemental font', () => {
-        expect(PDF_READING_FONT_REVISION).toMatch(/^[a-f0-9]{40}$/u);
-        const pinned = execFileSync('git', ['show', `${PDF_READING_FONT_REVISION}:public${PDF_READING_FONT_PATH}`], {cwd: process.cwd(), maxBuffer: 6_000_000});
-        expect(pinned.byteLength).toBe(PDF_READING_FONT_BYTES);
-        expect(hash(pinned)).toBe(PDF_READING_FONT_SHA256);
-        expect(Buffer.compare(pinned, Buffer.from(fontBytes))).toBe(0);
+        // 从上游提交的 public 路径按原始字节取得摘要，独立仓库和下载的源码包都能复验。
+        expect(PDF_READING_FONT_REVISION).toBe('59d3a2c9666b1a47afcf0fee762d36c7dae3b123');
+        expect(PDF_READING_FONT_PATH).toBe('/pdf-fonts/FluentReadNotoSansSC-Regular.woff2');
+        expect(PDF_READING_FONT_SHA256).toBe('14703e46fadf7d61c61df0d476e3f9e7e8fadfdffec4188561d99142d0831cc0');
+        expect(fontBytes.byteLength).toBe(PDF_READING_FONT_BYTES);
+        expect(hash(fontBytes)).toBe(PDF_READING_FONT_SHA256);
     });
 
     it('pins the same real bytes as the maintained font, persists them, and reopens offline', async () => {

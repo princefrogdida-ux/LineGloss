@@ -1,5 +1,9 @@
 # 行间译 · LineGloss 项目状态
 
+## 1.0.1 稳定性修复
+
+基线为 `v1.0.0` 的 `a27f398`。首次发布和次日定时验证各有同一批 32 项失败，不能用局部验证代表全量结果。候选分支 `fix/linegloss-1.0.1` 已修复品牌显示与测试、历史资源校验及 GitHub 区域保护检查。首次修复回归的 16 个测试文件共 1,523 例通过。完整测试与覆盖率以对应提交的 [Release packages](https://github.com/princefrogdida-ux/LineGloss/actions/workflows/release-packages.yml) 为准，手动触发只验证，不自动发布。
+
 ## 1.0.0 独立发布基线
 
 [LineGloss](https://github.com/princefrogdida-ux/LineGloss) 的默认分支为 `main`，浏览器扩展版本为 [v1.0.0](https://github.com/princefrogdida-ux/LineGloss/releases/tag/v1.0.0)。首次导入取自原开发仓库 `main` 的 `2c32b68faecaded75c20af9e304e4ecc7086b0e4`，包含 GitHub Trending 修复。使用独立提交历史，保留许可证与原有版权说明。用户脚本和其他集成继续使用各自的版本号。

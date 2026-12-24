@@ -189,6 +189,8 @@ function* applyLegacyPatterns(patterns: readonly CompiledLegacyPattern[], value:
  * 并且 UI directive 会跳过 textarea、pre、code 和用户内容，避免误伤网页正文或译文。
  */
 export function translateLegacyText(value: string, language: UiLanguage): string {
+    // 仅精确匹配扩展旧控件的品牌键，简中也要走当前品牌，避免改写含旧名称的用户文本。
+    if (value === '流畅阅读') return translate('common.brand', language);
     if (language === 'zh-CN' || !value.trim()) return value;
     const bundle = registeredBundles.get(language);
     if (!bundle) return value;

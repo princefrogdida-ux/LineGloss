@@ -479,7 +479,7 @@ describe('compact userscript real settings controls', () => {
     });
     it('persists the edited page controls and request budget together only after Save', async () => {
         const h = await mountCompactSettings({service: 'microsoft'});
-        for (const [label, value] of [['启用流畅阅读',false],['打开网页后自动翻译',true],['使用翻译缓存',false],['显示全文翻译悬浮球',false],['显示翻译进度面板',false]] as const) await editSetting(label,value);
+        for (const [label, value] of [['启用行间译',false],['打开网页后自动翻译',true],['使用翻译缓存',false],['显示全文翻译悬浮球',false],['显示翻译进度面板',false]] as const) await editSetting(label,value);
         for (const [label,value] of [['源语言','en'],['目标语言','fr'],['译文显示','0'],['双语样式','2'],['全文快捷键','Alt+A'],['全文翻译范围','all'],['悬浮翻译触发','Shift'],['划词翻译','translation-only'],['划词触发','icon'],['主题','dark']] as const) await h.change(label,value);
         for (const [label,value] of [['并发翻译数','4'],['每秒最多请求（0=不限）','2'],['每分钟最多请求（0=不限）','90'],['失败后最多重试','3'],['退避初始间隔（ms）','500'],['退避最大间隔（ms）','5000']] as const) await editSetting(label,value);
         expect(h.saved).not.toHaveBeenCalled();expect(h.authority.on).toBe(true);

@@ -1,5 +1,12 @@
 # 行间译版本记录
 
+## [1.0.1](https://github.com/princefrogdida-ux/LineGloss/releases/tag/v1.0.1) · 2026-12-24
+
+- 修复简体中文图片翻译等控件仍可能显示旧品牌的问题。切换界面语言后使用对应的行间译名称，保留用户输入的原文。
+- 合并 GitHub 时间线徽标的重复保护规则。专业阅读保护操作按钮，关闭该模式后仍支持普通控件翻译。
+- 修复独立源码包中字体和用户脚本语言文件的历史校验。保留上游固定版本及完整文件摘要，校验无需联网或导入旧仓库。
+- 统一 Windows 和 Linux 的界面文案检查，清理已移除页面的旧文案。
+
 ## [1.0.0](https://github.com/princefrogdida-ux/LineGloss/releases/tag/v1.0.0) · 2026-12-23
 
 行间译首次作为独立浏览器扩展公开发布。[下载和安装](./README.md) · [完整使用指南](./misc/README_ZH.md)

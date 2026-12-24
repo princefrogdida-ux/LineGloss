@@ -1202,7 +1202,7 @@ function collectSourceText(directory: string, include: (path: string) => boolean
   return readdirSync(directory, {withFileTypes: true}).map((entry) => {
     const path = join(directory, entry.name);
     if (entry.isDirectory()) return collectSourceText(path, include);
-    return /\.(?:ts|vue)$/u.test(entry.name) && include(path) ? readFileSync(path, 'utf8') : '';
+    return /\.(?:ts|vue)$/u.test(entry.name) && include(path.replaceAll('\\', '/')) ? readFileSync(path, 'utf8') : '';
   }).join('\n');
 }
 
@@ -1351,6 +1351,10 @@ it('中文展示使用行间译，首启七语品牌与正式目录一致并保�
         expect(translateLegacyText(translate('video.panelAriaLabel', 'zh-CN'), value), value).toBe(translate('video.panelAriaLabel', value));
     }
     expect(translateLegacyText('用户输入 FluentRead', 'zh-CN')).toBe('用户输入 FluentRead');
+    expect(translateLegacyText('用户输入 流畅阅读', 'zh-CN')).toBe('用户输入 流畅阅读');
+    expect(translateLegacyText('流畅阅读', 'zh-CN')).toBe('行间译');
+    expect(translateLegacyText('流畅阅读', 'zh-TW')).toBe('行間譯');
+    expect(translateLegacyText('流畅阅读', 'en-US')).toBe('LineGloss');
 });
 
 

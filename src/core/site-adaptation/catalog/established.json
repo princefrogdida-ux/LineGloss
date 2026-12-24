@@ -388,7 +388,7 @@
     "watchIgnore": [
       "[data-testid=\"commit-group-title\"], [data-testid=\"results-list\"] .search-title a:not([href*=\"/issues/\"]):not([href*=\"/pull/\"]):not([href*=\"/discussions/\"]), [data-testid=\"results-list\"] a[href*=\"/topics/\"], [itemprop=\"keywords\"][class*=\"languageName\"], a[href*=\"/search?l=\"]",
       ".BorderGrid-cell:has(a[href*=\"language=\"]), .BorderGrid-cell:has(a[href*=\"/graphs/contributors\"]), [data-testid=\"languages\"], .repository-lang-stats, .repository-lang-stats-graph, .topic-tag, .topic-tag-link",
-      ".react-directory-filename-column, .react-directory-commit-age, [data-testid=\"author-avatar\"], [data-testid=\"commit-sha\"], .blob-wrapper:not(:has(.markdown-body)), .diff-table [data-code-marker], .Label, .IssueLabel, .js-issue-label, .TimelineItem-badge, .Progress, .js-suggested-changes-blob, [data-testid=\"workflow-run-logs\"]",
+      ".react-directory-filename-column, .react-directory-commit-age, [data-testid=\"author-avatar\"], [data-testid=\"commit-sha\"], .blob-wrapper:not(:has(.markdown-body)), .diff-table [data-code-marker], .Label, .IssueLabel, .js-issue-label, .Progress, .js-suggested-changes-blob, [data-testid=\"workflow-run-logs\"]",
       "button, input, select, textarea, [contenteditable]:not([contenteditable=\"false\"])",
       "[role=\"button\"]:not(summary), [role=\"toolbar\"], [role=\"menu\"], [role=\"menuitem\"], [role=\"tablist\"], [role=\"tab\"], [role=\"combobox\"]",
       "[role=\"navigation\"], .UnderlineNav, .AppHeader, .file-actions, .js-file-header, .file-info, .comment-reactions, .js-comment-form",
@@ -434,7 +434,7 @@
     "omit": [
       "[data-testid=\"commit-group-title\"], [data-testid=\"results-list\"] .search-title a:not([href*=\"/issues/\"]):not([href*=\"/pull/\"]):not([href*=\"/discussions/\"]), [data-testid=\"results-list\"] a[href*=\"/topics/\"], [itemprop=\"keywords\"][class*=\"languageName\"], a[href*=\"/search?l=\"]",
       ".BorderGrid-cell:has(a[href*=\"language=\"]), .BorderGrid-cell:has(a[href*=\"/graphs/contributors\"]), [data-testid=\"languages\"], .repository-lang-stats, .repository-lang-stats-graph, .topic-tag, .topic-tag-link",
-      ".react-directory-filename-column, .react-directory-commit-age, [data-testid=\"author-avatar\"], [data-testid=\"commit-sha\"], .blob-wrapper:not(:has(.markdown-body)), .diff-table [data-code-marker], .Label, .IssueLabel, .js-issue-label, .TimelineItem-badge, .Progress, .js-suggested-changes-blob, [data-testid=\"workflow-run-logs\"]",
+      ".react-directory-filename-column, .react-directory-commit-age, [data-testid=\"author-avatar\"], [data-testid=\"commit-sha\"], .blob-wrapper:not(:has(.markdown-body)), .diff-table [data-code-marker], .Label, .IssueLabel, .js-issue-label, .Progress, .js-suggested-changes-blob, [data-testid=\"workflow-run-logs\"]",
       "button, input, select, textarea, [contenteditable]:not([contenteditable=\"false\"])",
       "[role=\"button\"]:not(summary), [role=\"toolbar\"], [role=\"menu\"], [role=\"menuitem\"], [role=\"tablist\"], [role=\"tab\"], [role=\"combobox\"]",
       "[role=\"navigation\"], .UnderlineNav, .AppHeader, .file-actions, .js-file-header, .file-info, .comment-reactions, .js-comment-form",

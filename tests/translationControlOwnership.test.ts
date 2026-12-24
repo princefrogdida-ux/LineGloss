@@ -6,6 +6,7 @@ import {
     extractTranslationText,
     TranslationCandidateCore,
 } from '@/src/core/translation/public';
+import {defaultTranslationAdapters} from '@/src/core/translation/registry';
 import {createTranslationCore} from './helpers/translationCore';
 import {
     classifyGenericCandidate,
@@ -24,9 +25,9 @@ import {
 
 const fixtureHTML = readFileSync(new URL('./fixtures/translation-pages/button-controls.html', import.meta.url), 'utf8');
 
-function fixture(url = 'https://example.test/controls', scope: 'content' | 'all' = 'content') {
+function fixture(url = 'https://example.test/controls', scope: 'content' | 'all' = 'content', adapters = defaultTranslationAdapters) {
     const {document, window} = parseHTML(fixtureHTML);
-    const core = createTranslationCore({url: new URL(url), scope});
+    const core = createTranslationCore({url: new URL(url), scope, adapters});
     Object.defineProperty(window, 'getComputedStyle', {
         configurable: true,
         value: (element: Element) => ({
@@ -39,10 +40,31 @@ function fixture(url = 'https://example.test/controls', scope: 'content' | 'all'
 }
 
 describe('交互控件翻译所有权回归', () => {
+    const githubPR = 'https://github.com/FluentRead/FluentRead/pull/451';
+    it.each(['content', 'all'] as const)('GitHub 专业阅读在 %s 范围保护操作按钮，仍翻译评审正文', scope => {
+        const {document, core} = fixture(githubPR, scope);
+        const prose = document.getElementById('prose')!;
+        prose.parentElement!.classList.add('markdown-body');
+        const candidates = core.discover(document);
+        expect(candidates.some(candidate => candidate.element === prose)).toBe(true);
+        for (const id of ['merge-button', 'save-button', 'menu-action', 'split-button', 'merge-menu']) {
+            const owner = document.getElementById(id)!;
+            expect(core.shouldStayOriginal(owner)).toBe(true);
+            expect(candidates.some(candidate => owner.contains(candidate.element))).toBe(false);
+            expect(core.resolve(owner)).toBeNull();
+            for (const label of owner.querySelectorAll('[data-display]')) {
+                expect(core.inspect(label).candidate).toBeNull();
+                expect(core.resolve(label.firstChild)).toBeNull();
+            }
+        }
+    });
+
+    // 保留两种范围的通用控件测试，GitHub 关闭专业阅读时应恢复该行为。
     it.each((['content', 'all'] as const).flatMap(scope =>
-        ['https://example.test/controls', 'https://github.com/FluentRead/FluentRead/pull/451'].map(url => ({scope, url}))))(
+        ['https://example.test/controls', githubPR].map(url => ({scope, url}))))(
         '$scope 范围 $url 的嵌套 flex/grid 标签属于同一个单行控件候选', ({scope, url}) => {
-            const {document, core} = fixture(url, scope);
+            const adapters = defaultTranslationAdapters.filter(adapter => adapter.id !== 'github');
+            const {document, core} = fixture(url, scope, adapters);
             const candidates = core.discover(document);
             for (const id of ['merge-button', 'save-button', 'menu-action', 'split-button']) {
                 const owner = document.getElementById(id)!;

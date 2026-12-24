@@ -2,22 +2,22 @@
 
 **原文与译文，逐行相伴。** &nbsp; Two languages, line by line.
 
-[下载 v1.0.0](https://github.com/princefrogdida-ux/LineGloss/releases/tag/v1.0.0) · [简体中文使用指南](./misc/README_ZH.md) · [版本记录](./CHANGELOG.md) · [English](#english) · [反馈问题](https://github.com/princefrogdida-ux/LineGloss/issues)
+[下载 v1.0.1](https://github.com/princefrogdida-ux/LineGloss/releases/tag/v1.0.1) · [简体中文使用指南](./misc/README_ZH.md) · [版本记录](./CHANGELOG.md) · [English](#english) · [反馈问题](https://github.com/princefrogdida-ux/LineGloss/issues)
 
 行间译是一款开源浏览器翻译扩展。浏览 GitHub 热榜时，直接用中文扫读项目简介。打开仓库后，逐段对照 README 的原文和译文。两种场景用同一个快捷键 `Alt+T`，无需来回切换显示模式。
 
-## 安装 1.0.0
+## 安装 1.0.1
 
 | 浏览器 | 下载 | 安装方式 |
 | --- | --- | --- |
-| Chrome 137+、新版 Edge | [Chrome / Edge 安装包](https://github.com/princefrogdida-ux/LineGloss/releases/download/v1.0.0/LineGloss-1.0.0-Chrome-Edge.zip) | 解压后加载整个文件夹 |
-| Firefox | [Firefox 临时加载包](https://github.com/princefrogdida-ux/LineGloss/releases/download/v1.0.0/LineGloss-1.0.0-Firefox.zip) | 解压后选择 `manifest.json`，重启后需重新加载 |
+| Chrome 137+、新版 Edge | [Chrome / Edge 安装包](https://github.com/princefrogdida-ux/LineGloss/releases/download/v1.0.1/LineGloss-1.0.1-Chrome-Edge.zip) | 解压后加载整个文件夹 |
+| Firefox | [Firefox 临时加载包](https://github.com/princefrogdida-ux/LineGloss/releases/download/v1.0.1/LineGloss-1.0.1-Firefox.zip) | 解压后选择 `manifest.json`，重启后需重新加载 |
 
 1. 下载上表中对应的 ZIP，解压到一个可以长期保留的文件夹。发布页中的 **Source code** 是给开发者的源码。
 2. 在 Chrome 打开 `chrome://extensions`，或在 Edge 打开 `edge://extensions`。启用「开发者模式」，点击「加载已解压的扩展程序」，选择直接包含 `manifest.json` 的目录。
 3. 固定行间译图标，刷新已经打开的网页。在弹窗中选好翻译服务和目标语言，点击「翻译」。再次点击即可恢复原文。
 
-Firefox 包未经签名。请在 `about:debugging#/runtime/this-firefox` 选择临时载入附加组件，打开解压后的 `manifest.json`。[下载 SHA-256 校验值](https://github.com/princefrogdida-ux/LineGloss/releases/download/v1.0.0/SHA256SUMS.txt)
+Firefox 包未经签名。请在 `about:debugging#/runtime/this-firefox` 选择临时载入附加组件，打开解压后的 `manifest.json`。[下载 SHA-256 校验值](https://github.com/princefrogdida-ux/LineGloss/releases/download/v1.0.1/SHA256SUMS.txt)
 
 ## 试读 GitHub
 
@@ -46,7 +46,7 @@ Firefox 包未经签名。请在 `about:debugging#/runtime/this-firefox` 选择�
 准备 Git、Node.js 22.23.4 和 pnpm 12.18.0。以下命令检出本次发布的源码并构建 Chromium 版本。
 
 ```powershell
-git clone --branch v1.0.0 https://github.com/princefrogdida-ux/LineGloss.git
+git clone --branch v1.0.1 https://github.com/princefrogdida-ux/LineGloss.git
 Set-Location -LiteralPath .\LineGloss
 pnpm install --frozen-lockfile
 node scripts/testing/run-resource-safe.mjs -- node node_modules/wxt/bin/wxt.mjs build
@@ -58,8 +58,8 @@ node scripts/testing/run-resource-safe.mjs -- node node_modules/wxt/bin/wxt.mjs 
 
 LineGloss is an open-source translation extension. Scan translated repository descriptions on GitHub Trending, then compare README paragraphs and review comments in both languages. Code, filenames and repository links stay intact.
 
-1. Download and extract the [Chrome / Edge ZIP](https://github.com/princefrogdida-ux/LineGloss/releases/download/v1.0.0/LineGloss-1.0.0-Chrome-Edge.zip). Enable Developer mode at `chrome://extensions` or `edge://extensions`, choose **Load unpacked** and select the folder containing `manifest.json`.
-2. For [Firefox](https://github.com/princefrogdida-ux/LineGloss/releases/download/v1.0.0/LineGloss-1.0.0-Firefox.zip), extract the unsigned build and load its `manifest.json` temporarily at `about:debugging#/runtime/this-firefox`. Repeat after restarting Firefox.
+1. Download and extract the [Chrome / Edge ZIP](https://github.com/princefrogdida-ux/LineGloss/releases/download/v1.0.1/LineGloss-1.0.1-Chrome-Edge.zip). Enable Developer mode at `chrome://extensions` or `edge://extensions`, choose **Load unpacked** and select the folder containing `manifest.json`.
+2. For [Firefox](https://github.com/princefrogdida-ux/LineGloss/releases/download/v1.0.1/LineGloss-1.0.1-Firefox.zip), extract the unsigned build and load its `manifest.json` temporarily at `about:debugging#/runtime/this-firefox`. Repeat after restarting Firefox.
 3. Refresh an open page, choose your target language and provider, then press `Alt+T` to translate or restore the page. Hover over a GitHub list translation to see the original. Online providers receive the text you translate. [Privacy policy](./PRIVACY.md)
 
 ## 开源与致谢

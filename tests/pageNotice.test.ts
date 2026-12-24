@@ -486,7 +486,7 @@ describe('page error notice', () => {
             const details = [...shadow.querySelectorAll('.notice-detail')].map((node) => node.textContent);
             expect(details[0]).toBe(detail);
             expect(details[1]).toBe(imageFailure);
-            expect(shadow.querySelector<HTMLImageElement>('img.notice-mark')?.alt).toBe('FluentRead');
+            expect(shadow.querySelector<HTMLImageElement>('img.notice-mark')?.alt).toBe('LineGloss');
             expect(shadow.querySelector('img.notice-mark')?.getAttribute('aria-hidden')).toBe('true');
         } finally {
             config.uiLanguage = previousLanguage;
